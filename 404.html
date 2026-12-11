@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru" data-page="404">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/moroz-preview/">
+<title>MOROZ 404</title>
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20fill%3D%22%230d0d0d%22%20stroke%3D%22%230d0d0d%22%20stroke-width%3D%2214%22%20stroke-linejoin%3D%22round%22%20points%3D%2250%2C14%2081.2%2C32%2081.2%2C68%2050%2C86%2018.8%2C68%2018.8%2C32%22/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function () { var l = document.createElement('link'); l.rel = 'expect'; l.href = location.pathname + location.search + '#vt-end'; l.setAttribute('blocking', 'render'); document.head.appendChild(l); })();</script>
+<link rel="stylesheet" href="assets/site.css?v=205">
+<style>
+  .nf { display: grid; justify-items: center; align-content: center; gap: clamp(14px, 1.4vw, 24px); min-height: calc(100vh - 96px); min-height: calc(100svh - 96px); padding-bottom: clamp(32px, 5vw, 80px); text-align: center; }
+  .nf-code { display: flex; align-items: center; gap: .05em; margin: 0; font: 600 clamp(72px, 10vw, 170px)/1 "Inter", "Helvetica Neue", Arial, sans-serif; }
+  .nf-mark { position: relative; width: .72em; height: .72em; flex: none; margin-inline: .02em; }
+  .nf-mark canvas { position: absolute; }
+  .nf-title { margin: 0; font-weight: 500; font-size: clamp(24px, 2.2vw, 36px); line-height: 1; }
+  .nf-title .ln { display: grid; justify-items: center; overflow: hidden; line-height: 1.3; }
+  .nf-title .w { grid-area: 1 / 1; white-space: pre; }
+  .nf-title .ch { display: inline-block; }
+  .nf-title .w--out .ch { animation: roll-up .45s cubic-bezier(.65, 0, .35, 1) both; animation-delay: calc(var(--k) * 20ms); }
+  .nf-title .w--in .ch { animation: nf-roll-in .45s cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(var(--k) * 20ms); }
+  @keyframes nf-roll-in { from { transform: translateY(100%); } }
+  .nf-lead { width: max(280px, calc((100vw - 2 * var(--pad) - 11 * var(--gutter)) / 3 + 3 * var(--gutter))); max-width: 100%; margin: 0; font-size: 18px; line-height: 1.3; text-transform: none; }
+  .nf-home { padding: 6px 0; font-size: 13px; }
+</style>
+<script>(function () { var PRELOADER = true; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
+</head>
+<body>
+<header class="head wrap">
+  <a class="logo" href="./" aria-label="MOROZ"><span class="logo-mark" aria-hidden="true"><canvas></canvas></span><span class="logo-word">moroz<span class="logo-r"><svg viewBox="-1 -1 22 22" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.8 14.2V5.9h2.9a2.35 2.35 0 0 1 0 4.7H7.8m3.2 0 2.4 3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span></span></a>
+</header>
+
+<main class="nf wrap">
+  <h1 class="nf-code reveal" aria-label="404"><span aria-hidden="true">4</span><span class="nf-mark" aria-hidden="true"><canvas></canvas></span><span aria-hidden="true">4</span></h1>
+  <p class="nf-title"><span class="ln" id="nf-state">Страница замёрзла</span></p>
+  <p class="nf-lead reveal" style="--d:.2">Такого адреса нет — похоже,<br>страница сменила агрегатное состояние.</p>
+  <a class="nf-home link reveal" style="--d:.3" href="./">На главную</a>
+</main>
+
+
+<script src="assets/projects-data.js?v=12"></script>
+<script src="assets/lenis.min.js?v=1"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js" } }</script>
+<script src="assets/site.js?v=89"></script>
+<script>
+(function () {
+  var WORDS = { solid: 'Страница замёрзла', gel: 'Страница подтаяла', liquid: 'Страница растаяла', gas: 'Страница испарилась' };
+  var el = document.getElementById('nf-state');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, cur = el.textContent, done;
+  function word(text, cls) {
+    var w = document.createElement('span');
+    w.className = 'w ' + cls;
+    w.innerHTML = text.split('').map(function (c, k) { return '<span class="ch" style="--k:' + k + '">' + c + '</span>'; }).join('');
+    return w;
+  }
+  el.textContent = '';
+  el.appendChild(word(cur, ''));
+  function set(st) {
+    var next = WORDS[st];
+    if (!next || next === cur) return;
+    cur = next;
+    clearTimeout(done);
+    var old = el.lastChild;
+    while (el.firstChild !== old) el.removeChild(el.firstChild);
+    if (still) { el.replaceChild(word(next, ''), old); return; }
+    old.className = 'w w--out';
+    el.appendChild(word(next, 'w--in'));
+    done = setTimeout(function () { if (old.parentNode) el.removeChild(old); }, 450 + old.childNodes.length * 20 + 50);
+  }
+
+  var M = MOROZ.mark, HOLD = 5, MORPH = 0.9, CYCLE = ['solid', 'gel', 'liquid'];
+  var box = document.querySelector('.nf-mark'), cv = box.querySelector('canvas'), it;
+  function fit() { it = M.canvas(cv, box.getBoundingClientRect().width); it.ctx.fillStyle = getComputedStyle(cv).color; }
+  fit();
+  addEventListener('resize', fit);
+
+  var home = document.querySelector('.nf-home'), gas = false;
+  var from = 'solid', to = 'solid', t0 = performance.now() / 1000;
+  function go(next, now) { from = to; to = next; t0 = now; set(next); }
+  function frame(ms) {
+    var now = ms / 1000, p = 0;
+    if (from !== to) {
+      p = (now - t0) / MORPH;
+      if (p >= 1) { from = to; t0 = now; p = 0; }
+    }
+    if (from === to) {
+      if (gas && to !== 'gas') go('gas', now);
+      else if (!gas && to === 'gas') go(back, now);
+      else if (!gas && !still && now - t0 >= HOLD - MORPH) go(CYCLE[(CYCLE.indexOf(to) + 1) % CYCLE.length], now);
+    }
+    M.draw(it.ctx, it.r, it.size, from, to, from === to ? 0 : M.ease(Math.min(1, p)), still ? 0.5 : now);
+    if (!still) requestAnimationFrame(frame);
+  }
+  var back = 'solid';
+  function on() { if (!gas) { gas = true; if (to !== 'gas') back = to; if (still) { from = to = 'gas'; set('gas'); frame(performance.now()); } } }
+  function off() { if (gas) { gas = false; if (still) { from = to = back; set(back); frame(performance.now()); } } }
+  home.addEventListener('mouseenter', on); home.addEventListener('mouseleave', off);
+  home.addEventListener('focus', on); home.addEventListener('blur', off);
+  frame(performance.now());
+})();
+</script>
+<button class="vewoo-label" type="button" data-i18n="vewooRun">Запустить VEWOO</button>
+<script src="https://va.bymoroz.com/moroz/widget.js" defer></script>
+<div id="vt-end" hidden></div>
+</body>
+</html>

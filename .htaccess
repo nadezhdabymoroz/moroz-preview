@@ -1,0 +1,5 @@
+ErrorDocument 404 /404.html
+
+RedirectMatch 301 ^/(studio|contacts|privacy|projects)\.html$ /$1/
+RedirectMatch 301 ^/project\.html$ /projects/
+RedirectMatch 301 ^/projects/holer-lomax/?$ /projects/haller-lomax/

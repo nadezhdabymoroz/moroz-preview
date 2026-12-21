@@ -1,5 +1,10 @@
 ErrorDocument 404 /404.html
 
+# Preview copy: keep it out of search engines
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
 RedirectMatch 301 ^/(studio|contacts|privacy|projects)\.html$ /$1/
 RedirectMatch 301 ^/project\.html$ /projects/
 RedirectMatch 301 ^/projects/holer-lomax/?$ /projects/haller-lomax/

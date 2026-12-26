@@ -19,6 +19,11 @@
     down: SV + '><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>'
   };
 
+  // AVIF/WebP <picture> (see MOROZ_PIC in projects-data.js); plain <img> if the helper is missing.
+  var PIC = window.MOROZ_PIC, COVER_W = PIC ? PIC.COVER_W : 0, TILE_SIZES = '(max-width: 720px) 150px, 230px';
+  function pic(src, w, sizes, attrs, lazy) {
+    return PIC ? PIC(src, w, sizes, attrs, lazy) : '<img ' + (lazy ? 'data-src' : 'src') + '="' + src + '"' + attrs + '>';
+  }
   function projUrl(p) { return new URL('projects/' + p.slug + '/', document.baseURI).href; }
   function tgShare(p) { return 'https://t.me/share/url?url=' + encodeURIComponent(projUrl(p)) + '&text=' + encodeURIComponent(M.pick(p.title)); }
 
@@ -33,7 +38,7 @@
     return '<section class="reel"' + (real ? ' id="' + p.slug + '"' : '') + ' data-i="' + i + '" data-p="' + pi + '">' +
       '<div class="media">' +
       '<div class="frame">' +
-        '<video playsinline loop muted preload="none"' + (p.poster ? ' poster="' + p.poster + '"' : '') + '></video>' +
+        '<video playsinline loop muted preload="none"></video>' +
         '<span class="ph-title"></span>' +
         '<button class="tap" type="button" aria-label="Play / pause"></button>' +
         '<span class="flash"></span>' +
@@ -97,7 +102,21 @@
   document.addEventListener('moroz:lang', fillText);
   DATA.forEach(function (p, k) { paintLike(k); });
 
-  function ensure(i) {
+  // Постер ролика ставится, только когда ролик нужен (раньше постеры всех 20 роликов — около 2 МБ JPG — грузились сразу,
+  // даже в режиме сетки). Формат и ширину выбирает браузер через <picture> (AVIF/WebP в 2–4 раза легче JPG),
+  // в <video> идёт уже загруженный адрес
+  function setPoster(v, p) {
+    if (v.dataset.poster || !p.poster) return;
+    v.dataset.poster = '1';
+    if (!PIC || !/^media\/.+\.jpe?g$/i.test(p.poster)) { v.poster = p.poster; return; }
+    var box = document.createElement('div');
+    box.innerHTML = PIC(p.poster, p.posterW || COVER_W, '(max-width: 720px) 100vw, (max-width: 960px) 50vw, 34vw', ' alt=""');
+    var img = box.querySelector('img');
+    img.onload = function () { if (!v.poster) v.poster = img.currentSrc || img.src; };
+    img.onerror = function () { if (!v.poster) v.poster = p.poster; };
+  }
+  // soft — соседний ролик: только постер и начало файла (метаданные); целиком качается тот, что на экране
+  function ensure(i, soft) {
     var el = reels[i];
     if (!el) return null;
     var v = el.querySelector('.frame > video');
@@ -105,11 +124,27 @@
       v.dataset.ready = '1';
       v.addEventListener('play', function () { if (v !== current()) { v.muted = true; v.pause(); } });
       v.addEventListener('error', function () { el.querySelector('.frame').classList.add('missing'); });
-      v.preload = 'auto';
+      setPoster(v, proj(i));
+      v.preload = soft ? 'metadata' : 'auto';
       v.src = proj(i).video;
       M.loader(el.querySelector('.frame'), v);
-    }
+    } else if (!soft && v.preload !== 'auto') v.preload = 'auto';
     return v;
+  }
+  // Ролики грузятся и играют, только когда открыт режим роликов: в режиме сетки они скрыты, а раньше три ролика
+  // (около 10 МБ) качались впустую, и обложки сетки ждали своей очереди
+  var railReady = false;
+  function wakeReels() {
+    if (!railReady) {
+      railReady = true;
+      [].forEach.call(railList.querySelectorAll('[data-srcset], [data-src]'), function (n) {
+        if (n.dataset.srcset) { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); }
+        if (n.dataset.src) { n.src = n.dataset.src; n.removeAttribute('data-src'); }
+      });
+    }
+    var v = ensure(active);
+    ensure(active + 1, true); ensure(active - 1, true);
+    if (v) playSound(v);
   }
 
   var active = -1, muted = true, locked = false, unlockedBySound = false;
@@ -193,7 +228,7 @@
   var railCopies = N > 1 ? 3 : 1, railHtml = '';
   for (var rc = 0; rc < railCopies; rc++) railHtml += DATA.map(function (p, k) {
     var src = p.previewPoster || p.poster || '';
-    return '<button class="rail-item" type="button" data-p="' + k + '"' + (rc !== 1 && railCopies > 1 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + M.esc(M.pick(p.title)) + '">' + (src ? '<img src="' + src + '" alt="" loading="lazy" draggable="false">' : '') +
+    return '<button class="rail-item" type="button" data-p="' + k + '"' + (rc !== 1 && railCopies > 1 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + M.esc(M.pick(p.title)) + '">' + (src ? pic(src, p.posterW || COVER_W, '10vw', ' alt="" loading="lazy" draggable="false"', true) : '') +
       '<span class="rail-num" aria-hidden="true">' + String(k + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0') + '</span></button>';
   }).join('');
   railList.innerHTML = railHtml;
@@ -301,9 +336,7 @@
       if (j !== i) { v.muted = true; if (v.dataset.ready) v.pause(); }
       el.classList.toggle('is-active', j === i);
     });
-    var v = ensure(i);
-    ensure(i + 1); ensure(i - 1);
-    if (v) playSound(v);
+    if (!document.body.classList.contains('view-grid')) wakeReels();
     var p = proj(i);
     ambient(p);
     try { history.replaceState(null, '', location.pathname + location.search + '#' + p.slug); } catch (e) {}
@@ -431,11 +464,15 @@
     var imgs = c ? c.blocks.filter(function (b) { return b.img; }).slice(0, 4) : [];
     if (!imgs.length) return '';
     return '<section class="pinfo-sec pinfo-up" style="--d:.2"><p class="pinfo-label">' + M.esc(M.t('caseShots')) + '</p><div class="pinfo-case">' +
-      imgs.map(function (b) { return '<img data-src="' + b.img + '" width="' + b.w + '" height="' + b.h + '" alt="" decoding="async">'; }).join('') + '</div></section>';
+      imgs.map(function (b) { return pic(b.img, b.fw || b.w, '(max-width: 720px) 100vw, 50vw', ' width="' + b.w + '" height="' + b.h + '" alt="" decoding="async"', true); }).join('') + '</div></section>';
   }
   var infoOpening = false, infoWake = 0;
   function wakeMedia() {
-    infoBody.querySelectorAll('[data-src]').forEach(function (m) { m.src = m.dataset.src; m.removeAttribute('data-src'); if (m.play) m.play().catch(function () {}); });
+    // document order: <source data-srcset> before its <img data-src>, so the sources are ready when the img loads
+    infoBody.querySelectorAll('[data-srcset], [data-src]').forEach(function (m) {
+      if (m.dataset.srcset) { m.srcset = m.dataset.srcset; m.removeAttribute('data-srcset'); }
+      if (m.dataset.src) { m.src = m.dataset.src; m.removeAttribute('data-src'); if (m.play) m.play().catch(function () {}); }
+    });
   }
   function renderInfo(pi) {
     var p = DATA[pi], next = DATA[(pi + 1) % N], meta = [M.pick(p.category), p.year].filter(Boolean).join(' · ');
@@ -592,22 +629,30 @@
 
   var start = DATA.findIndex(function (p) { return p.slug === location.hash.slice(1); });
   var startPos = N > 1 ? Math.max(start, 0) + 1 : 0;
+  document.body.classList.toggle('view-grid', start < 0);
   wrap.scrollTop = reels[startPos].offsetTop;
   setActive(startPos);
 
   var tiles = document.getElementById('tiles');
   tiles.setAttribute('data-cursor', 'drag');
-  var COLS = 5, ROWS = Math.ceil(N / COLS), cellW = 0, cellH = 0, pool = [], PX = 0, PY = 0;
+  // viewW/viewH — размер окна на момент layout(): чтение innerWidth в каждом кадре заставляло пересчитывать раскладку
+  var COLS = 5, ROWS = Math.ceil(N / COLS), cellW = 0, cellH = 0, tileW = 0, tileH = 0, viewW = 0, viewH = 0, pool = [], PX = 0, PY = 0;
   function tileIndex(col, row) {
     var c = ((col % COLS) + COLS) % COLS, r = ((row % ROWS) + ROWS) % ROWS;
     return (r * COLS + c + Math.floor(row / ROWS) * 2) % N;
   }
-  function fill(el, k) {
+  function fill(el, k, pri) {
     if (el._k === k) return;
     el._k = k;
-    var p = DATA[(k % N + N) % N], img = el.querySelector('img');
+    var p = DATA[(k % N + N) % N], img = el.querySelector('img'), src = p.previewPoster || p.poster || '';
     el.href = 'projects/#' + p.slug; el.dataset.k = (k % N + N) % N;
-    img.src = p.previewPoster || p.poster || '';
+    var ss = el.querySelectorAll('source'), ok = PIC && /^media\/.+\.jpe?g$/i.test(src);
+    if (ss.length === 2) {
+      if (ok) { ss[0].srcset = PIC.srcset(src, p.posterW || COVER_W, 'avif'); ss[1].srcset = PIC.srcset(src, p.posterW || COVER_W, 'webp'); }
+      else { ss[0].removeAttribute('srcset'); ss[1].removeAttribute('srcset'); }
+    }
+    img.fetchPriority = pri || 'auto';
+    img.src = src;
     el.querySelector('.tile-title').textContent = M.pick(p.title);
     el.querySelector('.tile-meta').textContent = [M.pick(p.category), p.year].filter(Boolean).join(' · ');
     M.loader(el.querySelector('.tile-media'), img);
@@ -615,6 +660,7 @@
   function layout() {
     var small = innerWidth < 721;
     var w = small ? 150 : 230;
+    tileW = w; tileH = w * 16 / 9; viewW = innerWidth; viewH = innerHeight;
     cellW = w + (small ? 24 : 56); cellH = w * 16 / 9 + (small ? 70 : 96);
     PX = Math.ceil(innerWidth / cellW) + 3; PY = Math.ceil(innerHeight / cellH) + 3;
     tiles.style.setProperty('--tile-w', w + 'px');
@@ -622,7 +668,7 @@
       var el = document.createElement('a');
       el.className = 'tile';
       el.setAttribute('data-cursor', 'view');
-      el.innerHTML = '<span class="tile-media"><img alt="" draggable="false"></span><span class="tile-title"></span><span class="tile-meta"></span>';
+      el.innerHTML = '<span class="tile-media">' + (PIC ? '<picture style="display:contents"><source type="image/avif" sizes="' + TILE_SIZES + '"><source type="image/webp" sizes="' + TILE_SIZES + '"><img alt="" draggable="false"></picture>' : '<img alt="" draggable="false">') + '</span><span class="tile-title"></span><span class="tile-meta"></span>';
       tiles.appendChild(el); pool.push(el);
     }
     pool.forEach(function (el, i) { el.style.display = i < PX * PY ? '' : 'none'; el._k = null; });
@@ -654,22 +700,38 @@
   }, { passive: false });
   tiles.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-  function drawTiles() {
-    requestAnimationFrame(drawTiles);
-    if (!document.body.classList.contains('view-grid')) return;
-    cx += (tx - cx) * 0.085; cy += (ty - cy) * 0.085;
-    pxp += (mxp * -90 - pxp) * 0.06; pyp += (myp * -70 - pyp) * 0.06;
-    var ox = cx + pxp, oy = cy + pyp, W = innerWidth, H = innerHeight, mx = W / 2, my = H / 2;
-    var c0 = Math.floor(-ox / cellW) - 1, r0 = Math.floor(-oy / cellH) - 1, i = 0;
+  // Сразу, ещё при разборе скрипта и с высоким приоритетом, обложки получают только плитки, видные хотя бы наполовину;
+  // краевые — после первой отрисовки, запас для перетаскивания — тоже после неё и не больше 6 плиток за кадр.
+  // Иначе все обложки спорили за канал с первыми, а заполнение всех разом было длинной задачей
+  var tilesAll = false;
+  M.afterFirst(function () { tilesAll = true; });
+  function paintTiles(first) {
+    var ox = cx + pxp, oy = cy + pyp, W = viewW, H = viewH, mx = W / 2, my = H / 2;
+    var c0 = Math.floor(-ox / cellW) - 1, r0 = Math.floor(-oy / cellH) - 1, i = 0, budget = 6;
     for (var r = r0; r < r0 + PY; r++) for (var c = c0; c < c0 + PX; c++) {
       var el = pool[i++]; if (!el) continue;
-      fill(el, tileIndex(c, r));
       var x = c * cellW + ox + (((r % 2) + 2) % 2) * cellW * 0.5, y = r * cellH + oy;
+      var k = tileIndex(c, r);
+      if (el._k !== k) {
+        var vw = Math.min(x + tileW, W) - Math.max(x, 0), vh = Math.min(y + tileH, H) - Math.max(y, 0);
+        var f = vw > 0 && vh > 0 ? vw * vh / (tileW * tileH) : 0;
+        if (f >= 0.5) fill(el, k, tilesAll ? '' : 'high');
+        else if (tilesAll && (f > 0 || budget-- > 0)) fill(el, k, '');
+      }
       var nx = (x + cellW / 2 - mx) / mx, ny = (y + cellH / 2 - my) / my, d = Math.min(1.6, nx * nx + ny * ny);
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + (-d * 160).toFixed(1) + 'px) ' +
         'rotateY(' + (nx * -9).toFixed(2) + 'deg) rotateX(' + (ny * 7).toFixed(2) + 'deg) scale(' + Math.max(0.78, 1.1 - d * 0.2).toFixed(3) + ')';
     }
   }
+  function drawTiles() {
+    requestAnimationFrame(drawTiles);
+    if (!document.body.classList.contains('view-grid')) return;
+    cx += (tx - cx) * 0.085; cy += (ty - cy) * 0.085;
+    pxp += (mxp * -90 - pxp) * 0.06; pyp += (myp * -70 - pyp) * 0.06;
+    paintTiles();
+  }
+  // обложки первого экрана запрашиваются сразу, пока выполняется скрипт, а не в первом кадре — LCP сетки раньше
+  if (document.body.classList.contains('view-grid')) paintTiles(true);
   requestAnimationFrame(drawTiles);
 
   var btns = [].slice.call(document.querySelectorAll('.view-btn'));
@@ -680,7 +742,7 @@
     M.store.set('moroz-view', view);
     var v = current();
     if (grid) { if (v) v.pause(); }
-    else if (v) playSound(v);
+    else wakeReels();
   }
   btns.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
   tiles.addEventListener('click', function (e) {

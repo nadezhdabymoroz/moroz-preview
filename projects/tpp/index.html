@@ -15,8 +15,8 @@
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="projects/tpp/#vt-end" blocking="render">
-<link rel="stylesheet" href="assets/site.css?v=205">
-<script>(function () { var PRELOADER = true; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
+<link rel="stylesheet" href="assets/site.css?v=210">
+<script>(function () { var PRELOADER = false; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
 </head>
 <body>
 <div class="pre" id="preloader" aria-hidden="true"><div class="pre-logo"><div class="pre-mark"><canvas></canvas></div><span class="pre-word"><span>m</span><span>o</span><span>r</span><span>o</span><span>z</span><span class="logo-r"><svg viewBox="-1 -1 22 22" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.8 14.2V5.9h2.9a2.35 2.35 0 0 1 0 4.7H7.8m3.2 0 2.4 3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span></span></div><div class="pre-info"><span class="pre-num">000</span></div></div>
@@ -40,14 +40,13 @@
 </div>
 
 
-<script src="assets/projects-data.js?v=12"></script>
+<script src="assets/projects-data.js?v=16"></script>
 <script src="assets/lenis.min.js?v=1"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js" } }</script>
-<script src="assets/site.js?v=89"></script>
-<script src="assets/cases-data.js?v=1"></script>
-<script src="assets/project.js?v=10"></script>
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/SVGLoader.js": "./assets/vendor/SVGLoader.js", "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.min.js": "./assets/vendor/opentype.module.js" } }</script>
+<script src="assets/site.js?v=94"></script>
+<script src="assets/cases-data.js?v=2"></script>
+<script src="assets/project.js?v=11"></script>
 <button class="vewoo-label" type="button" data-i18n="vewooRun">Запустить VEWOO</button>
-<script src="https://va.bymoroz.com/moroz/widget.js" defer></script>
 <div id="vt-end" hidden></div>
 </body>
 </html>

@@ -18,10 +18,18 @@
   function vimeoSrc(b) {
     return 'https://player.vimeo.com/video/' + b.vimeo + '?' + (b.hash ? 'h=' + b.hash + '&' : '') + 'background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1';
   }
+  // <img> sits inside <picture style="display:contents">, so the site.css rules `.cm > img` and
+  // `.cm--video > img` no longer match it; the same declarations are inlined here.
+  var PIC = window.MOROZ_PIC, FULL = '100vw';
+  var ST_IMG = ' style="display:block;width:100%;height:auto"';
+  var ST_POSTER = ' style="display:block;position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover"';
+  function pic(src, w, attrs, st) {
+    return PIC ? PIC(src, w, FULL, attrs + st) : '<img src="' + src + '"' + attrs + '>';
+  }
   function block(b, n, title) {
-    if (b.img) return '<figure class="cm" style="aspect-ratio:' + b.w + ' / ' + b.h + '"><img src="' + b.img + '" width="' + b.w + '" height="' + b.h + '" alt="' + M.esc(title) + ' — кадр ' + n + '" loading="lazy" decoding="async"></figure>';
+    if (b.img) return '<figure class="cm" style="aspect-ratio:' + b.w + ' / ' + b.h + '">' + pic(b.img, b.fw || b.w,' width="' + b.w + '" height="' + b.h + '" alt="' + M.esc(title) + ' — кадр ' + n + '" loading="lazy" decoding="async"', ST_IMG) + '</figure>';
     if (b.vimeo || b.embed) return '<figure class="cm cm--video" style="aspect-ratio:' + b.w + ' / ' + b.h + '">' +
-      (b.poster ? '<img src="' + b.poster + '" alt="" loading="lazy" decoding="async">' : '') +
+      (b.poster ? pic(b.poster, b.pw || (PIC && PIC.POSTER_W), ' alt="" loading="lazy" decoding="async"', ST_POSTER) : '') +
       '<iframe data-src="' + M.esc(b.vimeo ? vimeoSrc(b) : b.embed) + '" title="' + M.esc(title) + ' — видео ' + n + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"' + (b.vimeo ? ' aria-hidden="true"' : '') + '></iframe></figure>';
     if (b.text) return '<div class="cm cm--text">' + b.text.map(function (t) { return '<p>' + M.esc(t) + '</p>'; }).join('') + '</div>';
     return '';
@@ -41,7 +49,7 @@
     ].filter(Boolean);
     var links = [p.url && link(p.url, M.t('projectSite')), p.behance && link(p.behance, 'Behance'), p.dprofile && link(p.dprofile, 'Dprofile')].filter(Boolean);
     var blocks = c ? c.blocks.map(function (b, k) { return block(b, k + 1, title); }).join('') :
-      [1, 2, 3].map(function (n) { return '<figure class="cm"><img src="media/frames/' + p.slug + '-' + n + '.jpg" width="1080" height="1920" alt="' + M.esc(title) + ' — кадр ' + n + '" loading="lazy" decoding="async"></figure>'; }).join('');
+      [1, 2, 3].map(function (n) { return '<figure class="cm">' + pic('media/frames/' + p.slug + '-' + n + '.jpg', 0, ' width="1080" height="1920" alt="' + M.esc(title) + ' — кадр ' + n + '" loading="lazy" decoding="async"', ST_IMG) + '</figure>'; }).join('');
 
     main.innerHTML =
       '<article class="pd">' +

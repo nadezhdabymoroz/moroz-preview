@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<base href="/moroz-preview/">
+<base href="/">
 <title>MOROZ 404</title>
 <meta name="robots" content="noindex">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function () { var l = document.createElement('link'); l.rel = 'expect'; l.href = location.pathname + location.search + '#vt-end'; l.setAttribute('blocking', 'render'); document.head.appendChild(l); })();</script>
-<link rel="stylesheet" href="assets/site.css?v=205">
+<link rel="stylesheet" href="assets/site.css?v=210">
 <style>
   .nf { display: grid; justify-items: center; align-content: center; gap: clamp(14px, 1.4vw, 24px); min-height: calc(100vh - 96px); min-height: calc(100svh - 96px); padding-bottom: clamp(32px, 5vw, 80px); text-align: center; }
   .nf-code { display: flex; align-items: center; gap: .05em; margin: 0; font: 600 clamp(72px, 10vw, 170px)/1 "Inter", "Helvetica Neue", Arial, sans-serif; }
@@ -27,7 +27,7 @@
   .nf-lead { width: max(280px, calc((100vw - 2 * var(--pad) - 11 * var(--gutter)) / 3 + 3 * var(--gutter))); max-width: 100%; margin: 0; font-size: 18px; line-height: 1.3; text-transform: none; }
   .nf-home { padding: 6px 0; font-size: 13px; }
 </style>
-<script>(function () { var PRELOADER = true; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
+<script>(function () { var PRELOADER = false; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
 </head>
 <body>
 <header class="head wrap">
@@ -42,10 +42,10 @@
 </main>
 
 
-<script src="assets/projects-data.js?v=12"></script>
+<script src="assets/projects-data.js?v=16"></script>
 <script src="assets/lenis.min.js?v=1"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js" } }</script>
-<script src="assets/site.js?v=89"></script>
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/SVGLoader.js": "./assets/vendor/SVGLoader.js", "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.min.js": "./assets/vendor/opentype.module.js" } }</script>
+<script src="assets/site.js?v=94"></script>
 <script>
 (function () {
   var WORDS = { solid: 'Страница замёрзла', gel: 'Страница подтаяла', liquid: 'Страница растаяла', gas: 'Страница испарилась' };
@@ -54,7 +54,7 @@
   function word(text, cls) {
     var w = document.createElement('span');
     w.className = 'w ' + cls;
-    w.innerHTML = text.split('').map(function (c, k) { return '<span class="ch" style="--k:' + k + '">' + c + '</span>'; }).join('');
+    text.split('').forEach(function (c, k) { var s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--k', k); s.textContent = c; w.appendChild(s); });
     return w;
   }
   el.textContent = '';
@@ -104,7 +104,6 @@
 })();
 </script>
 <button class="vewoo-label" type="button" data-i18n="vewooRun">Запустить VEWOO</button>
-<script src="https://va.bymoroz.com/moroz/widget.js" defer></script>
 <div id="vt-end" hidden></div>
 </body>
 </html>

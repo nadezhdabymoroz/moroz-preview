@@ -1,10 +1,181 @@
-ErrorDocument 404 /404.html
+# =====================================================================
+# bymoroz.com - production .htaccess (Apache 2.4 behind Plesk nginx)
+# Deploy: put this file into the upload zip as ".htaccess".
+# DEV BUILD for dev.moroz-case.com: X-Robots-Tag noindex below. Never upload this file to bymoroz.com.
+#
+# IMPORTANT (checked live 2026-12-21): nginx serves static files itself
+# (css, js, woff2, jpg, mp4, txt and every existing *.html file such as
+# /project.html). Rules below only reach requests that nginx passes to
+# Apache: directory URLs (/, /studio/, /projects/x/), missing files,
+# sitemap.xml and files with extensions outside nginx's static list.
+# See the Plesk notes in the deploy report.
+# =====================================================================
 
-# Preview copy: keep it out of search engines
+# --- Test copy: keep it out of search engines ---------------------------
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
 
+# --- Error page -------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- No directory listings (already 403 on live; kept explicit) -------
+Options -Indexes
+
+# --- Canonical host + HTTPS ------------------------------------------
+# nginx already sends http -> https (Plesk "SEO-safe 301"); these rules
+# are the Apache-side fallback. Plesk proxies https to Apache over SSL,
+# so %{HTTPS} is "on" for https requests (live RedirectMatch Location
+# headers come back as https://, which confirms it).
+# If the site ever shows a redirect loop after deploy, delete rule 2.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) www.bymoroz.com -> https://bymoroz.com (path and query kept;
+  #    mod_rewrite re-appends the query string automatically)
+  RewriteCond %{HTTP_HOST} ^www\.bymoroz\.com$ [NC]
+  RewriteRule ^ https://bymoroz.com%{REQUEST_URI} [R=301,L]
+
+  # 2) http -> https for the apex host
+  RewriteCond %{HTTP_HOST} ^bymoroz\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://bymoroz.com%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# --- Legacy URLs (kept from the preview .htaccess) --------------------
 RedirectMatch 301 ^/(studio|contacts|privacy|projects)\.html$ /$1/
 RedirectMatch 301 ^/project\.html$ /projects/
 RedirectMatch 301 ^/projects/holer-lomax/?$ /projects/haller-lomax/
+
+# --- Hide dotfiles and dot-directories, except /.well-known/ ----------
+# (/.gitignore is readable on live today.)
+# Files whose name starts with a dot (.htaccess*, .gitignore, .DS_Store,
+# .env ...) get 403 whether they exist or not, so nothing leaks.
+# Anything inside a dot-directory (/.git/config, /.vscode/...) gets 404.
+RedirectMatch 404 ^/(.*/)?\.(?!well-known(/|$))
+
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.(?!well-known$)">
+    Require all denied
+  </FilesMatch>
+
+  # Backup, archive, source and tooling files. NOTE: nginx serves
+  # zip/rar/tar/gz/tgz/bz2 directly, so never leave archives (or the
+  # deploy zip) in httpdocs - this rule cannot protect them.
+  <FilesMatch "(?i)(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|log|sql|sqlite|db|ini|conf|cfg|env|ya?ml|toml|lock|sh|bash|bat|cmd|ps1|py|pyc|rb|pl|psd|ai|fig|sketch|xd|zip|rar|7z|tar|gz|tgz|bz2|xz|md|markdown|php~)|~)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# --- MIME types --------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType image/avif                 .avif
+  AddType image/webp                 .webp
+  AddType font/woff2                 .woff2
+  AddType font/woff                  .woff
+  AddType application/manifest+json  .webmanifest
+  AddType video/mp4                  .mp4 .m4v
+  AddType text/javascript            .mjs
+  AddCharset utf-8 .html .css .js .mjs .json .webmanifest .svg .xml .txt
+</IfModule>
+AddDefaultCharset utf-8
+
+# --- Compression ---------------------------------------------------------
+# Intentionally NOT enabling mod_deflate: nginx already compresses HTML,
+# CSS and JS with Brotli (content-encoding: br on live). If Apache
+# gzipped HTML, nginx would pass the gzip through and HTML would lose br.
+
+# --- Security headers ----------------------------------------------------
+<IfModule mod_headers.c>
+  # Remove the Plesk banner where Apache adds it (nginx may add its own).
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+
+  # HSTS, 1 year. NO includeSubDomains: mail.bymoroz.com and
+  # webmail.bymoroz.com answer HTTPS with a certificate that does not
+  # cover their names (curl error 60), so includeSubDomains would lock
+  # browsers out of them. Add it (and later preload) once those are
+  # secured. Browsers ignore HSTS on plain http, so sending it
+  # unconditionally is safe.
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # nginx already adds nosniff; a duplicate "nosniff" value is harmless.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Same-origin framing must stay allowed: the VEWOO widget opens the
+  # site's own pages in an iframe (#va-frame) during a conversation.
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Microphone: the page itself (the widget runs in our origin) plus the
+  # VEWOO servers (va = current widget host, vwo = planned new host).
+  # screen-wake-lock: the widget keeps the screen on while talking.
+  # fullscreen / autoplay / picture-in-picture / encrypted-media /
+  # clipboard-write / web-share are left at browser defaults on purpose:
+  # the Vimeo/Kinescope iframes get them through their allow= attribute.
+  Header always set Permissions-Policy 'microphone=(self "https://va.bymoroz.com" "https://vwo.bymoroz.com"), screen-wake-lock=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), idle-detection=(), browsing-topics=()' "expr=%{CONTENT_TYPE} =~ m#^text/html#i"
+
+  # No Cross-Origin-Opener-Policy for now: the widget opens popups with
+  # window.open(..., 'noopener') and never reads window.opener, so
+  # "same-origin-allow-popups" should be safe - enable after a manual
+  # test of the widget (start a talk, follow an external link):
+  # Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups" "expr=%{CONTENT_TYPE} =~ m#^text/html#i"
+
+  # Content-Security-Policy (HTML responses only).
+  # - script-src 'unsafe-inline': inline preloader/importmap/showreel
+  #   scripts, the home-page globe loader and the legal pages' language
+  #   switch (legal-lang). No inline event handlers remain. Do NOT add
+  #   hashes or nonces next to 'unsafe-inline' (browsers would then
+  #   ignore 'unsafe-inline' and inline code would break).
+  # - va/vwo.bymoroz.com: widget.js, its AudioWorklet module
+  #   (capture-worklet.js), WebSocket (wss://.../ws), beacons and
+  #   offer JSON.
+  # - fonts.googleapis.com / fonts.gstatic.com: the widget's VEWOO UI
+  #   injects a Google Fonts stylesheet.
+  # - frame-src: own pages (widget #va-frame, srcdoc) + video embeds.
+  # - cdn.jsdelivr.net is limited to the two packages actually used.
+  #
+  # (A is now disabled: every page maps three/SVGLoader/opentype to ./assets/vendor/; B is active.)
+  # VARIANT A (active): pages still load three/opentype from jsdelivr.
+  # Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.bymoroz.com https://vwo.bymoroz.com https://cdn.jsdelivr.net/npm/three@0.165.0/ https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://va.bymoroz.com https://vwo.bymoroz.com; img-src 'self' data: https://va.bymoroz.com https://vwo.bymoroz.com; media-src 'self'; connect-src 'self' https://va.bymoroz.com wss://va.bymoroz.com https://vwo.bymoroz.com wss://vwo.bymoroz.com; worker-src 'self' https://va.bymoroz.com https://vwo.bymoroz.com; frame-src 'self' https://player.vimeo.com https://kinescope.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" "expr=%{CONTENT_TYPE} =~ m#^text/html#i"
+  #
+  # VARIANT B: use INSTEAD of A only after every page (including new
+  # terms/, cookies/, consent/) has the importmap that maps three,
+  # SVGLoader and opentype to ./assets/vendor/ and assets/vendor/ is
+  # uploaded. Identical to A minus the two jsdelivr sources.
+  # font-src lists va/vwo.bymoroz.com: the VEWOO widget loads its own font (PP Neue Montreal) from there.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.bymoroz.com https://vwo.bymoroz.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://va.bymoroz.com https://vwo.bymoroz.com; img-src 'self' data: https://va.bymoroz.com https://vwo.bymoroz.com; media-src 'self'; connect-src 'self' https://va.bymoroz.com wss://va.bymoroz.com https://vwo.bymoroz.com wss://vwo.bymoroz.com; worker-src 'self' https://va.bymoroz.com https://vwo.bymoroz.com; frame-src 'self' https://player.vimeo.com https://kinescope.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" "expr=%{CONTENT_TYPE} =~ m#^text/html#i"
+</IfModule>
+
+# --- Browser caching -----------------------------------------------------
+# Applies to whatever Apache serves. Files nginx serves directly get
+# nginx's own "max-age=315360000" (10 years) - change that in Plesk.
+<IfModule mod_headers.c>
+  # HTML: always revalidate (cheap 304 via ETag/Last-Modified), so a new
+  # deploy is visible at once.
+  Header set Cache-Control "no-cache" "expr=%{CONTENT_TYPE} =~ m#^text/html#i"
+
+  # Fonts never change under the same name.
+  <FilesMatch "(?i)\.(woff2?|ttf|otf|eot)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # CSS/JS: 7 days, not immutable - mark3d-font.js and assets/vendor/*
+  # are loaded without ?v=. Raise to 1 year immutable once every
+  # script/style URL is versioned.
+  <FilesMatch "(?i)\.(css|js|mjs)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # Images and video: 30 days (media files are being replaced in place).
+  <FilesMatch "(?i)\.(jpe?g|png|gif|webp|avif|svg|ico|mp4|m4v|webm|mov|mp3|ogg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+
+  # Manifests and sitemap: revalidate.
+  <FilesMatch "(?i)\.(webmanifest|xml|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

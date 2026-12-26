@@ -12,8 +12,8 @@
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="privacy/#vt-end" blocking="render">
-<link rel="stylesheet" href="assets/site.css?v=205">
-<script>(function () { var PRELOADER = true; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
+<link rel="stylesheet" href="assets/site.css?v=210">
+<script>(function () { var PRELOADER = false; var r = document.documentElement, n = null, seen = null, v = null; try { n = sessionStorage.getItem('moroz-nav'); sessionStorage.removeItem('moroz-nav'); seen = sessionStorage.getItem('moroz-seen'); sessionStorage.setItem('moroz-seen', '1'); v = sessionStorage.getItem('moroz-vt-from'); } catch (e) {} var pre = PRELOADER && !seen && !n; if (!(window.PageRevealEvent && !pre)) r.classList.add(pre ? 'is-loading' : 'is-entering'); if (v && !pre && window.PageRevealEvent) { r.classList.add('is-waiting'); setTimeout(function () { r.classList.remove('is-waiting'); }, 4500); } })();</script>
 </head>
 <body>
 <div class="pre" id="preloader" aria-hidden="true"><div class="pre-logo"><div class="pre-mark"><canvas></canvas></div><span class="pre-word"><span>m</span><span>o</span><span>r</span><span>o</span><span>z</span><span class="logo-r"><svg viewBox="-1 -1 22 22" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.8 14.2V5.9h2.9a2.35 2.35 0 0 1 0 4.7H7.8m3.2 0 2.4 3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span></span></div><div class="pre-info"><span class="pre-num">000</span></div></div>
@@ -25,248 +25,548 @@
 <main>
 <section class="page-hero wrap">
   <h1 class="hero-title">
-    <span class="ln"><span class="in" style="--d:.1">Политика</span></span>
-    <span class="ln"><span class="in" style="--d:.2">конфиденциальности</span></span>
+    <span class="ln"><span class="in" style="--d:.1" data-en="Privacy">Политика</span></span>
+    <span class="ln"><span class="in" style="--d:.2" data-en="Policy">конфиденциальности</span></span>
   </h1>
 </section>
 
 <section class="legal wrap">
-  <nav class="legal-toc sr" aria-label="Содержание" data-lenis-prevent>
-    <small>Содержание</small>
+  <nav class="legal-toc sr" aria-label="Содержание" data-en-label="Contents" data-lenis-prevent>
+    <small data-en="Contents">Содержание</small>
     <ol>
-      <li><span>01</span><a class="link" href="privacy/#s01">Общие положения</a></li>
-      <li><span>02</span><a class="link" href="privacy/#s02">Термины</a></li>
-      <li><span>03</span><a class="link" href="privacy/#s03">Какие данные мы обрабатываем</a></li>
-      <li><span>04</span><a class="link" href="privacy/#s04">Зачем мы их обрабатываем</a></li>
-      <li><span>05</span><a class="link" href="privacy/#s05">Основания обработки и согласие</a></li>
-      <li><span>06</span><a class="link" href="privacy/#s06">Ассистент VEWOO и запись голоса</a></li>
-      <li><span>07</span><a class="link" href="privacy/#s07">Формы на сайте</a></li>
-      <li><span>08</span><a class="link" href="privacy/#s08">Cookie, аналитика и хранилище браузера</a></li>
-      <li><span>09</span><a class="link" href="privacy/#s09">Кому мы передаём данные</a></li>
-      <li><span>10</span><a class="link" href="privacy/#s10">Место хранения и трансграничная передача</a></li>
-      <li><span>11</span><a class="link" href="privacy/#s11">Сроки хранения</a></li>
-      <li><span>12</span><a class="link" href="privacy/#s12">Как мы защищаем данные</a></li>
-      <li><span>13</span><a class="link" href="privacy/#s13">Ваши права</a></li>
-      <li><span>14</span><a class="link" href="privacy/#s14">Несовершеннолетние</a></li>
-      <li><span>15</span><a class="link" href="privacy/#s15">Сторонние сайты и сервисы</a></li>
-      <li><span>16</span><a class="link" href="privacy/#s16">Изменения политики и контакты</a></li>
+      <li><span>01</span><a class="link" href="privacy/#s01" data-en="General provisions">Общие положения</a></li>
+      <li><span>02</span><a class="link" href="privacy/#s02" data-en="Definitions">Термины</a></li>
+      <li><span>03</span><a class="link" href="privacy/#s03" data-en="What data we process">Какие данные мы обрабатываем</a></li>
+      <li><span>04</span><a class="link" href="privacy/#s04" data-en="Why we process it">Зачем мы их обрабатываем</a></li>
+      <li><span>05</span><a class="link" href="privacy/#s05" data-en="Legal grounds and consent">Основания обработки и согласие</a></li>
+      <li><span>06</span><a class="link" href="privacy/#s06" data-en="The VEWOO assistant and conversation recording">Ассистент VEWOO и запись разговоров</a></li>
+      <li><span>07</span><a class="link" href="privacy/#s07" data-en="Requests and enquiries">Заявки и обращения</a></li>
+      <li><span>08</span><a class="link" href="privacy/#s08" data-en="Browser storage and visit statistics">Хранилище браузера и статистика посещений</a></li>
+      <li><span>09</span><a class="link" href="privacy/#s09" data-en="Who we share data with">Кому мы передаём данные</a></li>
+      <li><span>10</span><a class="link" href="privacy/#s10" data-en="Storage location and cross-border transfer">Место хранения и трансграничная передача</a></li>
+      <li><span>11</span><a class="link" href="privacy/#s11" data-en="Retention periods">Сроки хранения</a></li>
+      <li><span>12</span><a class="link" href="privacy/#s12" data-en="How we protect data">Как мы защищаем данные</a></li>
+      <li><span>13</span><a class="link" href="privacy/#s13" data-en="Your rights">Ваши права</a></li>
+      <li><span>14</span><a class="link" href="privacy/#s14" data-en="Minors">Несовершеннолетние</a></li>
+      <li><span>15</span><a class="link" href="privacy/#s15" data-en="Third-party websites and services">Сторонние сайты и сервисы</a></li>
+      <li><span>16</span><a class="link" href="privacy/#s16" data-en="Visitors from the European Union">Посетителям из Европейского союза</a></li>
+      <li><span>17</span><a class="link" href="privacy/#s17" data-en="Visitors from Russia">Посетителям из России</a></li>
+      <li><span>18</span><a class="link" href="privacy/#s18" data-en="Changes to the policy and contacts">Изменения политики и контакты</a></li>
     </ol>
-    <small>Редакция от 27 октября 2026 года</small>
+    <small data-en="Version of 21 December 2026">Редакция от 21 декабря 2026 года</small>
   </nav>
   <div class="legal-text">
   <article class="legal-sec sr" id="s01">
+    <div data-l="ru">
     <h2><span>01</span>Общие положения</h2>
     <div class="legal-body">
       <p>Настоящая политика конфиденциальности (далее — политика) определяет, какие персональные данные обрабатывает студия MOROZ, с какой целью, на каком основании, как долго хранит, кому передаёт и как защищает, а также какие права есть у вас.</p>
-      <p>Политика составлена в соответствии с Законом Республики Казахстан от 21 мая 2013 года № 94-V «О персональных данных и их защите» и иными нормативными актами Республики Казахстан. Если вы находитесь в другой стране и к обработке ваших данных применяется законодательство этой страны, мы соблюдаем и его в части, обязательной для нас.</p>
-      <p>Оператор персональных данных — [ИП / ТОО «…»], [БИН / ИИН …], адрес: [город, улица, дом], электронная почта <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>, телефон <a class="link" href="tel:+77780987723">+7 778 098-77-23</a> (далее — студия, мы).</p>
-      <p>Политика действует для сайта bymoroz.com и всех его поддоменов, включая vewoo.bymoroz.com (далее — сайт), для AI-ассистента VEWOO (далее — ассистент), форм на сайте, а также для обращений к нам по почте, телефону и в мессенджерах. Политика распространяется на все функции сайта, в том числе на те, которые будут добавлены после её публикации.</p>
-      <p>Используя сайт, заполняя формы, запуская ассистента или отправляя нам сообщение, вы подтверждаете, что ознакомились с политикой. Если вы с ней не согласны, пожалуйста, не передавайте нам свои данные и не пользуйтесь функциями, которые требуют их обработки.</p>
+      <p>Политика составлена в соответствии с Законом Республики Казахстан от 21 мая 2013 года № 94-V «О персональных данных и их защите» (далее — Закон) и иными нормативными правовыми актами Республики Казахстан. Если к обработке ваших данных применяется законодательство другой страны, мы соблюдаем его в части, обязательной для нас. Сведения для посетителей из Европейского союза и России приведены в разделах 16 и 17.</p>
+      <p>Оператор персональных данных — [ИП / ТОО «…»], [БИН / ИИН …], адрес: [город, улица, дом], электронная почта <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>, телефон <a class="link" href="tel:+77780987723">+7 778 098-77-23</a> (далее — студия, мы). Лицо, ответственное за организацию обработки персональных данных, — [ФИО, должность].</p>
+      <p>Политика действует для сайта bymoroz.com и его поддоменов, если на поддомене не опубликована собственная политика (далее — сайт), для AI-ассистента VEWOO, который работает на страницах сайта и загружается с сервера va.bymoroz.com (далее — ассистент), а также для обращений к нам по почте, телефону и в мессенджерах.</p>
+      <p>Используя сайт, запуская ассистента или отправляя нам сообщение, вы подтверждаете, что ознакомились с политикой. Если вы с ней не согласны, пожалуйста, не передавайте нам свои данные и не пользуйтесь функциями, которые требуют их обработки.</p>
+      <p>Правила пользования сайтом и ассистентом изложены в <a class="link" href="terms/">Пользовательском соглашении</a>, записи, которые сайт и ассистент сохраняют в браузере, описаны в <a class="link" href="cookies/">Политике cookie и хранилища браузера</a>, а текст согласия на обработку данных приведён в <a class="link" href="consent/">Согласии на обработку персональных данных</a>.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>01</span>General provisions</h2>
+    <div class="legal-body">
+      <p>This privacy policy (the “policy”) explains what personal data the MOROZ studio processes, for what purposes and on what grounds, how long we keep it, who we share it with and how we protect it, and what rights you have.</p>
+      <p>The policy is based on Law of the Republic of Kazakhstan No. 94-V of 21 May 2013 “On Personal Data and Their Protection” (the “Law”) and other regulations of the Republic of Kazakhstan. Where the law of another country applies to the processing of your data, we comply with it to the extent it is binding on us. Information for visitors from the European Union and Russia is given in sections 16 and 17.</p>
+      <p>The personal data operator is [ИП / ТОО «…»], [БИН / ИИН …], address: [город, улица, дом], email <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>, phone <a class="link" href="tel:+77780987723">+7 778 098-77-23</a> (the “studio”, “we”). The person responsible for organising the processing of personal data is [ФИО, должность].</p>
+      <p>The policy applies to the bymoroz.com website and its subdomains, unless a subdomain publishes its own policy (the “website”), to the VEWOO AI assistant, which runs on the website’s pages and is loaded from the va.bymoroz.com server (the “assistant”), and to messages you send us by email, phone and messengers.</p>
+      <p>By using the website, launching the assistant or sending us a message, you confirm that you have read this policy. If you do not agree with it, please do not share your data with us and do not use features that require processing it.</p>
+      <p>The rules for using the website and the assistant are set out in the <a class="link" href="terms/">Terms of use</a>, the records the website and the assistant keep in your browser are described in the <a class="link" href="cookies/">Cookie and browser storage policy</a>, and the consent wording is given in the <a class="link" href="consent/">Consent to personal data processing</a>.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s02">
+    <div data-l="ru">
     <h2><span>02</span>Термины</h2>
     <div class="legal-body">
       <ul>
-        <li><b>Персональные данные</b> — любые сведения, относящиеся к определённому или определяемому на их основании человеку (субъекту), зафиксированные на любом носителе.</li>
-        <li><b>Обработка</b> — любые действия с данными: сбор, запись, накопление, хранение, изменение, дополнение, использование, распространение, обезличивание, блокирование и уничтожение.</li>
-        <li><b>Ассистент VEWOO</b> — программа на основе искусственного интеллекта, которая общается с посетителем текстом и голосом, отвечает на вопросы, показывает страницы сайта, помогает оставить заявку и готовит персональные предложения.</li>
+        <li><b>Персональные данные</b> — сведения, относящиеся к определённому или определяемому на их основании человеку (субъекту), зафиксированные на электронном, бумажном или ином носителе.</li>
+        <li><b>Обработка</b> — действия с персональными данными: сбор, накопление, хранение, изменение, дополнение, использование, распространение, обезличивание, блокирование и уничтожение.</li>
+        <li><b>Трансграничная передача</b> — передача персональных данных на территорию иностранных государств.</li>
+        <li><b>Ассистент VEWOO</b> — программа на основе искусственного интеллекта, которая общается с посетителем голосом и в чате, отвечает на вопросы, показывает страницы сайта, помогает оставить заявку и готовит персональные страницы предложений.</li>
         <li><b>Голосовые данные</b> — запись вашей речи, полученная через микрофон вашего устройства во время разговора с ассистентом, и её текстовая расшифровка.</li>
-        <li><b>Обработчик</b> — лицо, которое обрабатывает данные по нашему поручению: хостинг-провайдер, поставщик технологий искусственного интеллекта, распознавания и синтеза речи, почтовый сервис, CRM и т. п.</li>
-        <li><b>Cookie и аналогичные технологии</b> — небольшие файлы и записи (cookie, localStorage, sessionStorage, пиксели), которые сайт сохраняет в браузере или считывает из него.</li>
-        </ul>
+        <li><b>Обработчик</b> — лицо, которое обрабатывает данные по нашему поручению: хостинг-провайдер, поставщик технологий искусственного интеллекта, распознавания и синтеза речи, почтовый сервис и т. п.</li>
+        <li><b>Хранилище браузера</b> — cookie, localStorage и sessionStorage: записи, которые сайт сохраняет в браузере и считывает из него.</li>
+        <li><b>Статистика посещений</b> — сведения о просмотре страниц сайта и действиях на них, которые собирает ассистент (раздел 08).</li>
+      </ul>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>02</span>Definitions</h2>
+    <div class="legal-body">
+      <ul>
+        <li><b>Personal data</b> — information relating to an identified or identifiable individual (data subject), recorded on an electronic, paper or other medium.</li>
+        <li><b>Processing</b> — operations on personal data: collection, accumulation, storage, alteration, supplementation, use, dissemination, depersonalisation, blocking and destruction.</li>
+        <li><b>Cross-border transfer</b> — transfer of personal data to the territory of foreign states.</li>
+        <li><b>VEWOO assistant</b> — an artificial-intelligence program that talks with visitors by voice and in chat, answers questions, shows pages of the website, helps submit a request and prepares personalised proposal pages.</li>
+        <li><b>Voice data</b> — a recording of your speech captured by your device’s microphone during a conversation with the assistant, and its transcript.</li>
+        <li><b>Processor</b> — a party that processes data on our behalf: a hosting provider, a provider of AI, speech recognition and speech synthesis technology, an email service, etc.</li>
+        <li><b>Browser storage</b> — cookies, localStorage and sessionStorage: records that a website saves in and reads from your browser.</li>
+        <li><b>Visit statistics</b> — information about page views and actions on the website collected by the assistant (section 08).</li>
+      </ul>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s03">
+    <div data-l="ru">
     <h2><span>03</span>Какие данные мы обрабатываем</h2>
     <div class="legal-body">
-      <p>Мы обрабатываем только данные, которые нужны для указанных в политике целей. Состав данных зависит от того, какими функциями вы пользуетесь.</p>
+      <p>Мы обрабатываем только данные, которые нужны для целей, указанных в политике. Состав данных зависит от того, какими функциями вы пользуетесь.</p>
       <ul>
         <li><b>Контактные данные:</b> имя, фамилия, номер телефона, адрес электронной почты, имя пользователя и номер в мессенджерах, должность, название и сайт компании.</li>
         <li><b>Данные заявки и переписки:</b> описание задачи, бюджет, сроки, вложенные файлы, ссылки, содержание писем, сообщений и звонков, история общения с нами.</li>
-        <li><b>Данные разговора с ассистентом:</b> текстовые сообщения, голосовые записи и их расшифровки, ответы ассистента, сведения, которые вы сообщили ассистенту (в том числе для заявки), подготовленные для вас предложения и персональные страницы.</li>
-        <li><b>Данные о действиях на сайте:</b> какие страницы и разделы открыты, переходы между ними (в том числе выполненные ассистентом по вашей просьбе), нажатия, прокрутка, время на странице, источник перехода, отметки «нравится» у проектов.</li>
-        <li><b>Технические данные:</b> IP-адрес, приблизительное местоположение по IP-адресу (страна, город), тип и версия браузера и операционной системы, тип устройства, размер экрана, язык, дата и время запросов, адреса запрошенных страниц, идентификаторы cookie и сессии, данные о разрешениях браузера (например, выдан ли доступ к микрофону).</li>
+        <li><b>Данные разговора с ассистентом:</b> записи голоса и их расшифровки, сообщения в чате, ответы ассистента, сведения, которые вы сообщили ассистенту (в том числе для заявки), подготовленные для вас персональные страницы предложений.</li>
+        <li><b>Статистика посещений:</b> какие страницы открыты и сколько времени их смотрели, глубина прокрутки, число нажатий, надписи нажатых ссылок и кнопок и куда они ведут, запуск ассистента и переходы, выполненные ассистентом, сайт, с которого вы пришли, метки рекламных кампаний (utm) и признак перехода по рекламной ссылке.</li>
+        <li><b>Технические данные:</b> IP-адрес, приблизительное местоположение по IP-адресу (страна, город), тип и версия браузера и операционной системы, тип устройства, разрешение экрана, язык, дата и время запросов, адреса запрошенных страниц, случайные идентификаторы браузера и сессии, сведения о разрешениях браузера (например, выдан ли доступ к микрофону), а во время разговора с ассистентом — положение экрана: открытая страница, прокрутка, размер окна и видимый на экране текст страницы.</li>
         <li><b>Данные для договора и оплаты</b> (если мы начинаем работать вместе): реквизиты компании или ИП, данные представителя и подписанта, банковские реквизиты, документы по договору. Данные банковских карт мы не храним: если оплата картой появится, её будет обрабатывать платёжный провайдер.</li>
-        </ul>
-      <p>Мы не собираем специально и просим не сообщать нам данные о здоровье, расовой и национальной принадлежности, политических, религиозных и философских убеждениях, интимной жизни, судимости, а также пароли, платёжные данные и документы, удостоверяющие личность, если это не нужно для договора. Если вы всё же сообщили такие данные, мы удалим их, как только обнаружим, если нет законных оснований их хранить.</p>
+      </ul>
+      <p>Мы не собираем специально и просим не сообщать нам данные о здоровье, расовой и национальной принадлежности, политических, религиозных и философских убеждениях, интимной жизни, судимости, а также пароли, данные банковских карт и документы, удостоверяющие личность, если это не нужно для договора. Если вы всё же сообщили такие данные, мы удалим их, как только обнаружим, если нет законных оснований их хранить.</p>
       <p>Мы не используем голос, изображение и другие физиологические особенности для установления личности, то есть не обрабатываем биометрические данные. Если такая функция когда-либо появится, мы опишем её в политике и запросим отдельное согласие.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>03</span>What data we process</h2>
+    <div class="legal-body">
+      <p>We process only the data needed for the purposes stated in this policy. Which data we process depends on the features you use.</p>
+      <ul>
+        <li><b>Contact details:</b> first and last name, phone number, email address, messenger username and number, job title, company name and website.</li>
+        <li><b>Request and correspondence data:</b> description of the task, budget, timing, attachments, links, contents of emails, messages and calls, history of our communication.</li>
+        <li><b>Conversation data:</b> voice recordings and their transcripts, chat messages, the assistant’s replies, information you gave the assistant (including for a request), personalised proposal pages prepared for you.</li>
+        <li><b>Visit statistics:</b> which pages were opened and for how long, scroll depth, number of clicks, the labels of clicked links and buttons and where they lead, launches of the assistant and navigation performed by the assistant, the referring website, campaign tags (utm) and whether you arrived via an advertising link.</li>
+        <li><b>Technical data:</b> IP address, approximate location derived from the IP address (country, city), browser and operating system type and version, device type, screen resolution, language, date and time of requests, addresses of requested pages, random browser and session identifiers, browser permissions (for example, whether microphone access was granted) and, during a conversation with the assistant, the screen position: the open page, scroll position, window size and the page text visible on screen.</li>
+        <li><b>Contract and payment data</b> (if we start working together): company or sole proprietor details, details of the representative and signatory, bank details, contract documents. We do not store bank card data: if card payments are introduced, they will be processed by a payment provider.</li>
+      </ul>
+      <p>We do not intentionally collect, and ask you not to give us, data about health, racial or ethnic origin, political, religious or philosophical beliefs, sex life or criminal record, or passwords, bank card data and identity documents unless they are needed for a contract. If you do share such data, we will delete it as soon as we notice it, unless there is a legal ground to keep it.</p>
+      <p>We do not use voice, images or other physiological characteristics to identify people, that is, we do not process biometric data. If such a feature is ever introduced, we will describe it in this policy and ask for separate consent.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s04">
+    <div data-l="ru">
     <h2><span>04</span>Зачем мы их обрабатываем</h2>
     <div class="legal-body">
       <ul>
         <li>принять и рассмотреть заявку, ответить на вопросы, перезвонить или написать вам;</li>
-        <li>обеспечить работу ассистента: распознать речь, понять вопрос, подготовить и озвучить ответ, показать нужную страницу, помочь заполнить заявку, подготовить персональное предложение;</li>
+        <li>обеспечить работу ассистента: распознать речь, понять вопрос, подготовить и озвучить ответ, показать нужную страницу, помочь оставить заявку, подготовить персональную страницу предложения;</li>
         <li>обсудить проект, подготовить коммерческое предложение, заключить и исполнить договор, выставить счета, вести учёт;</li>
-        <li>поддерживать работу, безопасность и доступность сайта: находить и исправлять ошибки, защищаться от спама, мошенничества и атак;</li>
-        <li>анализировать, как используется сайт и ассистент, чтобы улучшать их: качество ответов, удобство страниц, понятность текстов (по возможности — на обезличенных данных);</li>
+        <li>вести статистику посещений сайта и обращений к ассистенту;</li>
+        <li>поддерживать работу, безопасность и доступность сайта и ассистента: находить и исправлять ошибки, защищаться от спама, мошенничества и атак;</li>
+        <li>улучшать сайт и ассистента: качество ответов, удобство страниц, понятность текстов (по возможности — на обезличенных данных);</li>
         <li>с вашего отдельного согласия — присылать новости студии и полезные материалы;</li>
         <li>выполнять требования законодательства, защищать наши права и законные интересы, в том числе в спорах.</li>
-        </ul>
-      <p>Мы не продаём персональные данные и не передаём их для рекламы третьих лиц.</p>
+      </ul>
+      <p>Мы не продаём персональные данные, не используем их для рекламы и не передаём для рекламы третьим лицам.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>04</span>Why we process it</h2>
+    <div class="legal-body">
+      <ul>
+        <li>to receive and review your request, answer questions, call or write back;</li>
+        <li>to run the assistant: recognise speech, understand the question, prepare and voice an answer, show the right page, help submit a request and prepare a personalised proposal page;</li>
+        <li>to discuss a project, prepare a commercial proposal, conclude and perform a contract, issue invoices and keep records;</li>
+        <li>to keep statistics of website visits and use of the assistant;</li>
+        <li>to keep the website and the assistant running, secure and available: find and fix errors, protect against spam, fraud and attacks;</li>
+        <li>to improve the website and the assistant: quality of answers, usability of pages, clarity of texts (on depersonalised data where possible);</li>
+        <li>with your separate consent, to send studio news and useful materials;</li>
+        <li>to comply with the law and protect our rights and legitimate interests, including in disputes.</li>
+      </ul>
+      <p>We do not sell personal data, do not use it for advertising and do not share it with third parties for their advertising.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s05">
+    <div data-l="ru">
     <h2><span>05</span>Основания обработки и согласие</h2>
     <div class="legal-body">
-      <p>Мы обрабатываем персональные данные на основании вашего согласия, а также в случаях, когда согласие по закону не требуется: для заключения и исполнения договора, выполнения обязанностей, установленных законом, и защиты прав и законных интересов.</p>
+      <p>Мы обрабатываем персональные данные с вашего согласия (статьи 7 и 8 Закона), а без согласия — только в случаях, предусмотренных статьёй 9 Закона и другими законами Республики Казахстан, например когда закон обязывает нас хранить бухгалтерские и налоговые документы.</p>
       <p>Согласие даётся в электронной форме одним из способов:</p>
       <ul>
-        <li>отметкой в поле согласия и отправкой формы на сайте;</li>
-        <li>запуском ассистента и началом разговора с ним, а для голосового режима — дополнительно разрешением доступа к микрофону в браузере после уведомления о записи;</li>
+        <li>нажатием кнопки «Согласен» в карточке с условиями, которую ассистент показывает перед первым разговором голосом или в чате; для голосового режима браузер дополнительно запрашивает доступ к микрофону;</li>
         <li>отправкой нам письма или сообщения либо звонком — в отношении данных, которые вы сообщили;</li>
-        <li>согласием в баннере cookie — в отношении необязательных cookie и аналитики.</li>
-        </ul>
-      <p>Давая согласие, вы соглашаетесь на обработку данных в составе, для целей и способами, указанными в политике, включая автоматизированную обработку, передачу обработчикам и трансграничную передачу, описанную в разделах 09 и 10. Согласие действует до достижения целей обработки или до его отзыва.</p>
-      <p>Вы можете отозвать согласие в любой момент, написав на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>. Отзыв не влияет на законность обработки, выполненной до него, и не распространяется на данные, которые мы обязаны хранить по закону или договору.</p>
+        <li>подписанием договора или иного документа с нами.</li>
+      </ul>
+      <p>Давая согласие, вы соглашаетесь на обработку данных в составе, для целей и способами, указанными в политике и в <a class="link" href="consent/">Согласии на обработку персональных данных</a>, включая автоматизированную обработку, запись разговоров с ассистентом, передачу обработчикам и трансграничную передачу, описанные в разделах 09 и 10. Согласие действует до достижения целей обработки или до его отзыва.</p>
+      <p>То, что вы нажали «Согласен», ассистент запоминает в вашем браузере (запись va-consent), поэтому карточка не появляется повторно, пока вы не очистите данные сайта или мы не изменим условия.</p>
+      <p>Вы можете отозвать согласие в любой момент, написав на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>. Отзыв не влияет на законность обработки, выполненной до него. Согласие нельзя отозвать, если это противоречит законам Республики Казахстан или при наличии неисполненного обязательства (пункт 2 статьи 8 Закона). Данные, которые мы обязаны хранить по закону, мы храним в течение установленного срока.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>05</span>Legal grounds and consent</h2>
+    <div class="legal-body">
+      <p>We process personal data with your consent (Articles 7 and 8 of the Law) and without consent only in the cases provided for by Article 9 of the Law and other laws of the Republic of Kazakhstan, for example where the law requires us to keep accounting and tax records.</p>
+      <p>Consent is given electronically in one of the following ways:</p>
+      <ul>
+        <li>by clicking “I agree” in the terms card the assistant shows before your first voice or chat conversation; for voice mode, the browser also asks for microphone access;</li>
+        <li>by sending us an email or message or calling us — for the data you provide;</li>
+        <li>by signing a contract or other document with us.</li>
+      </ul>
+      <p>By giving consent, you agree to the processing of your data in the scope, for the purposes and by the means described in this policy and in the <a class="link" href="consent/">Consent to personal data processing</a>, including automated processing, recording of conversations with the assistant, transfer to processors and the cross-border transfer described in sections 09 and 10. Consent remains valid until the purposes of processing are achieved or until you withdraw it.</p>
+      <p>The assistant remembers in your browser that you clicked “I agree” (the va-consent record), so the card does not appear again until you clear the website data or we change the terms.</p>
+      <p>You may withdraw your consent at any time by writing to <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a>. Withdrawal does not affect the lawfulness of processing carried out before it. Consent cannot be withdrawn where this contradicts the laws of the Republic of Kazakhstan or while an obligation remains unfulfilled (Article 8(2) of the Law). Data we are required to keep by law is kept for the prescribed period.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s06">
-    <h2><span>06</span>Ассистент VEWOO и запись голоса</h2>
+    <div data-l="ru">
+    <h2><span>06</span>Ассистент VEWOO и запись разговоров</h2>
     <div class="legal-body">
-      <p>Ассистент работает на основе технологий искусственного интеллекта. Вы можете общаться с ним текстом или голосом. Голосовой режим включается только по вашему действию, например нажатием кнопки, после того как вы увидели уведомление о записи и разрешили браузеру доступ к микрофону. Пока идёт запись, на экране виден индикатор. Остановить запись можно в любой момент: кнопкой в интерфейсе, закрыв ассистента или страницу либо отозвав доступ к микрофону в настройках браузера.</p>
-      <p>Во время голосового разговора:</p>
+      <p>Ассистент работает на основе технологий искусственного интеллекта и загружается на страницы сайта с сервера va.bymoroz.com. С ним можно говорить голосом или переписываться в чате. Отвечает вам программа, а не человек; голос ассистента синтезирован.</p>
+      <p>Перед первым разговором ассистент показывает карточку с условиями: вам исполнилось 18 лет; вы понимаете, что общаетесь с искусственным интеллектом; вы согласны на запись разговора и на передачу данных третьим лицам, если это нужно для работы сервиса; вы ознакомились с политикой. Разговор начинается, только если вы нажали «Согласен»; если вы нажали «Отмена», он не начнётся.</p>
+      <p>Голосовой режим включается только по вашему действию. Браузер запрашивает разрешение на доступ к микрофону, и без него ассистент вас не слышит. Пока идёт разговор, кнопка ассистента остаётся на экране, а браузер показывает значок использования микрофона. Закончить разговор можно в любой момент кнопкой завершения или закрыв страницу; если отозвать доступ к микрофону в настройках браузера, звук перестанет передаваться.</p>
+      <p>Во время разговора:</p>
       <ul>
-        <li>звук с микрофона передаётся на серверы для распознавания речи и превращается в текст;</li>
-        <li>текст запроса вместе с контекстом разговора и сведениями о текущей странице передаётся в языковую модель, которая готовит ответ;</li>
-        <li>ответ озвучивается синтезированным голосом ассистента;</li>
-        <li>голосовые записи, расшифровки и ответы ассистента сохраняются в истории разговора на сроки, указанные в разделе 11.</li>
-        </ul>
-      <p>По вашей просьбе ассистент может переходить по страницам сайта, прокручивать их, показывать проекты, заполнять поля заявки сведениями, которые вы ему сообщили, и отправлять заявку. Перед отправкой заявки ассистент показывает или озвучивает её содержание и просит подтверждения. Ассистент видит только страницы нашего сайта и не получает доступа к другим вкладкам, файлам и приложениям на вашем устройстве.</p>
-      <p>Чтобы подготовить персональное предложение, ассистент может использовать общедоступные сведения о вашей компании, например с её сайта, по ссылке или названию, которые вы ему сообщили.</p>
-      <p>Ответы ассистента формируются автоматически и могут содержать неточности. Они носят справочный характер и не являются офертой, юридической, финансовой или иной профессиональной консультацией. Условия сотрудничества, цены и сроки окончательно согласуются с сотрудниками студии. Ассистент не принимает решений, которые порождают для вас юридические последствия или иным образом затрагивают ваши права.</p>
-      <p>Чтобы улучшать качество работы ассистента, сотрудники студии могут просматривать и прослушивать разговоры с ним. Мы не разрешаем поставщикам технологий искусственного интеллекта обучать свои общедоступные модели на ваших данных там, где такая настройка доступна.</p>
-      <p>Не сообщайте ассистенту пароли, данные банковских карт, сведения о здоровье и другие чувствительные данные, а также персональные данные других людей без их согласия. Если голосовой режим вам не подходит, пользуйтесь текстовым режимом, формой заявки или пишите нам напрямую.</p>
+        <li>звук с микрофона и сообщения из чата передаются на сервер ассистента, речь распознаётся и превращается в текст;</li>
+        <li>текст запроса вместе с историей разговора, адресом и заголовком открытой страницы и видимым на экране текстом страницы передаётся в языковую модель, которая готовит ответ;</li>
+        <li>ответ показывается в чате и озвучивается синтезированным голосом;</li>
+        <li>разговор записывается: мы сохраняем запись голоса, её расшифровку и переписку в чате, включая ответы ассистента, на сроки, указанные в разделе 11;</li>
+        <li>ассистент сохраняет в журнале работы положение экрана — открытую страницу, прокрутку, размер окна и фрагменты видимого текста страницы, но не то, что вы вводите в поля, — чтобы мы могли находить и исправлять ошибки;</li>
+        <li>разговор связывается с текущей сессией статистики посещений (раздел 08).</li>
+      </ul>
+      <p>По вашей просьбе ассистент может открывать страницы сайта, прокручивать их, выделять блоки и показывать проекты, а также собрать заявку из сведений, которые вы ему сообщили, и передать её студии. Проверьте, правильно ли ассистент записал ваши данные; если нет, попросите исправить их или напишите нам напрямую. Ассистент видит только страницы нашего сайта и не получает доступа к другим вкладкам, файлам и приложениям на вашем устройстве.</p>
+      <p>Ассистент может подготовить для вас персональную страницу предложения. Для этого он использует сведения из разговора и может использовать общедоступные сведения о вашей компании, например с её сайта, если вы назвали компанию или дали ссылку. Страница хранится на сервере ассистента и открывается по ссылке с уникальным номером. Её может открыть любой, у кого есть эта ссылка, поэтому пересылайте её только тем, кому доверяете. По вашей просьбе мы удалим страницу.</p>
+      <p>Ответы ассистента формируются автоматически и могут содержать неточности. Они носят справочный характер и не являются офертой, юридической, финансовой или иной профессиональной консультацией (подробнее — в <a class="link" href="terms/#s08">Пользовательском соглашении</a>). Условия сотрудничества, цены и сроки окончательно согласуются с сотрудниками студии. Ассистент не принимает решений, которые порождают для вас юридические последствия или иным образом существенно затрагивают ваши права.</p>
+      <p>Чтобы улучшать работу ассистента, сотрудники студии могут читать и прослушивать разговоры с ним. Мы не разрешаем поставщикам технологий искусственного интеллекта обучать свои общедоступные модели на ваших данных там, где такая настройка доступна.</p>
+      <p>Не сообщайте ассистенту пароли, данные банковских карт, сведения о здоровье и другие чувствительные данные, а также персональные данные других людей без их согласия. Если разговор с записью вам не подходит, напишите нам по почте или в мессенджер.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>06</span>The VEWOO assistant and conversation recording</h2>
+    <div class="legal-body">
+      <p>The assistant is based on artificial-intelligence technology and is loaded onto the website’s pages from the va.bymoroz.com server. You can talk to it by voice or write to it in chat. You are answered by a program, not a person; the assistant’s voice is synthesised.</p>
+      <p>Before your first conversation, the assistant shows a card with its terms: you are at least 18 years old; you understand that you are interacting with artificial intelligence; you consent to the conversation being recorded and to your data being shared with third parties where this is necessary to provide the service; you have read the privacy policy. The conversation starts only if you click “I agree”; if you click “Cancel”, it does not start.</p>
+      <p>Voice mode is switched on only by your action. The browser asks for permission to use the microphone, and without it the assistant cannot hear you. While the conversation is in progress, the assistant’s button stays on screen and the browser shows a microphone-in-use indicator. You can end the conversation at any time with the end button or by closing the page; if you revoke microphone access in your browser settings, sound stops being transmitted.</p>
+      <p>During the conversation:</p>
+      <ul>
+        <li>sound from the microphone and chat messages are sent to the assistant’s server, where speech is recognised and converted into text;</li>
+        <li>the text of your request, together with the conversation history, the address and title of the open page and the page text visible on screen, is passed to a language model that prepares the answer;</li>
+        <li>the answer is shown in the chat and spoken in a synthesised voice;</li>
+        <li>the conversation is recorded: we keep the voice recording, its transcript and the chat, including the assistant’s replies, for the periods set out in section 11;</li>
+        <li>the assistant logs the screen position — the open page, scroll position, window size and fragments of the visible page text, but not what you type into fields — so that we can find and fix errors;</li>
+        <li>the conversation is linked to the current visit statistics session (section 08).</li>
+      </ul>
+      <p>At your request the assistant can open pages of the website, scroll them, highlight blocks and show projects, and it can put together a request from what you told it and pass it to the studio. Check that the assistant recorded your details correctly; if not, ask it to correct them or write to us directly. The assistant sees only the pages of our website and has no access to other tabs, files or applications on your device.</p>
+      <p>The assistant can prepare a personalised proposal page for you. To do so, it uses information from the conversation and may use publicly available information about your company, for example from its website, if you named the company or gave a link. The page is stored on the assistant’s server and opens via a link with a unique number. Anyone who has the link can open the page, so share it only with people you trust. We will delete the page at your request.</p>
+      <p>The assistant’s answers are generated automatically and may be inaccurate. They are for information only and are not an offer or legal, financial or other professional advice (see the <a class="link" href="terms/#s08">Terms of use</a>). Terms of cooperation, prices and deadlines are agreed with the studio’s staff. The assistant does not make decisions that produce legal effects for you or otherwise significantly affect your rights.</p>
+      <p>To improve the assistant, studio staff may read and listen to conversations with it. Where such a setting is available, we do not allow AI technology providers to train their public models on your data.</p>
+      <p>Do not tell the assistant passwords, bank card details, health information or other sensitive data, or personal data of other people without their consent. If a recorded conversation does not suit you, write to us by email or in a messenger.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s07">
-    <h2><span>07</span>Формы на сайте</h2>
+    <div data-l="ru">
+    <h2><span>07</span>Заявки и обращения</h2>
     <div class="legal-body">
-      <p>На сайте могут быть формы заявки, обратной связи, подписки и другие. Обязательные поля отмечены. Отправить форму можно только после того, как вы ознакомились с политикой и дали согласие на обработку данных. Данные из формы поступают нам на почту, в мессенджер или в систему учёта заявок (CRM) и используются для ответа и работы над проектом.</p>
-      <p>Для защиты форм от спама мы можем использовать автоматическую проверку (например, капчу), при которой сервис проверки получает технические данные о вашем браузере и действиях на странице.</p>
+      <p>На сайте нет форм для ввода данных. Оставить заявку можно через ассистента, по электронной почте, по телефону, в Telegram или WhatsApp. Заявка, которую собрал ассистент, сохраняется на сервере ассистента и передаётся студии. Данные заявок и переписки мы используем, чтобы ответить вам, обсудить проект и подготовить предложение.</p>
+      <p>Если вы пишете нам в Telegram или WhatsApp, ваши сообщения обрабатывают и операторы этих мессенджеров — по своим правилам (раздел 15).</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>07</span>Requests and enquiries</h2>
+    <div class="legal-body">
+      <p>The website has no data entry forms. You can submit a request through the assistant, by email, by phone, in Telegram or in WhatsApp. A request collected by the assistant is stored on the assistant’s server and passed to the studio. We use request and correspondence data to reply to you, discuss the project and prepare a proposal.</p>
+      <p>If you write to us in Telegram or WhatsApp, your messages are also processed by the operators of these messengers under their own rules (section 15).</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s08">
-    <h2><span>08</span>Cookie, аналитика и хранилище браузера</h2>
+    <div data-l="ru">
+    <h2><span>08</span>Хранилище браузера и статистика посещений</h2>
     <div class="legal-body">
-      <p>Сайт использует хранилище браузера (localStorage и sessionStorage), чтобы запоминать ваши настройки и действия: отметки «нравится» у проектов, вид страницы проектов, состояние переходов между страницами и разговора с ассистентом. Эти данные хранятся на вашем устройстве.</p>
-      <p>Мы можем использовать cookie и аналогичные технологии следующих видов:</p>
-      <ul>
-        <li><b>необходимые</b> — для работы сайта, ассистента, форм и безопасности; без них сайт не будет работать правильно, поэтому согласие на них не запрашивается;</li>
-        <li><b>функциональные</b> — для запоминания ваших настроек;</li>
-        <li><b>аналитические</b> — для подсчёта посещений и изучения того, как используется сайт (например, Яндекс Метрика или Google Analytics, включая карты кликов и запись действий на странице без ввода персональных данных);</li>
-        <li><b>маркетинговые</b> — для оценки эффективности рекламы.</li>
-        </ul>
-      <p>Аналитические и маркетинговые cookie включаются только после вашего согласия в баннере на сайте. Отказаться от них или изменить выбор можно в баннере и в настройках браузера. Удалить данные сайта можно, очистив cookie и данные сайта в браузере.</p>
+      <p>Сайт и ассистент не устанавливают cookie. Мы не используем рекламные технологии, пиксели и сторонние системы веб-аналитики, такие как Яндекс Метрика или Google Analytics.</p>
+      <p>Сайт и ассистент хранят служебные записи в хранилище браузера (localStorage и sessionStorage): показ заставки и переходы между страницами, отметки «Нравится» у проектов, вид списка проектов, язык сайта, ваше согласие на разговор с ассистентом, содержимое персональной страницы предложения и данные статистики посещений. Записи хранятся на вашем устройстве. Полный перечень с назначением и сроками хранения приведён в <a class="link" href="cookies/">Политике cookie и хранилища браузера</a>.</p>
+      <p>Статистику посещений ведёт ассистент. Он начинает собирать её вскоре после открытия страницы, ещё до разговора с ним. Для этого ассистент сохраняет в localStorage случайный идентификатор браузера (va-uid) и номер текущей сессии (va-visit; сессия заканчивается после 30 минут без действий) и отправляет на сервер va.bymoroz.com сведения, перечисленные в разделе 03 в пункте «Статистика посещений». То, что вы вводите в поля, в статистику не попадает.</p>
+      <p>Статистика не содержит вашего имени и контактов и сама по себе не позволяет нам установить вашу личность; мы используем её в обобщённом виде, чтобы понимать, как используется сайт. Если вы начнёте разговор с ассистентом, разговор будет связан с текущей сессией, и мы увидим, какие страницы вы смотрели. В этом случае статистика вашей сессии обрабатывается вместе с данными разговора на основании вашего согласия.</p>
+      <p>Записи можно удалить, очистив данные сайта в браузере. Если запретить сайту хранить данные в браузере, ассистент не сможет связать между собой ваши просмотры разных страниц. Если заблокировать загрузку скриптов с va.bymoroz.com, перестанут работать и статистика, и ассистент; остальной сайт продолжит работать.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>08</span>Browser storage and visit statistics</h2>
+    <div class="legal-body">
+      <p>The website and the assistant do not set cookies. We do not use advertising technology, pixels or third-party web analytics such as Yandex Metrica or Google Analytics.</p>
+      <p>The website and the assistant keep service records in browser storage (localStorage and sessionStorage): the intro screen and page transitions, “Like” marks on projects, the project list view, the website language, your consent to talk to the assistant, the contents of a personalised proposal page and visit statistics data. These records are stored on your device. The full list with purposes and retention periods is given in the <a class="link" href="cookies/">Cookie and browser storage policy</a>.</p>
+      <p>Visit statistics are kept by the assistant. It starts collecting them shortly after a page opens, before any conversation. To do so, the assistant stores in localStorage a random browser identifier (va-uid) and the number of the current session (va-visit; a session ends after 30 minutes of inactivity) and sends to the va.bymoroz.com server the information listed under “Visit statistics” in section 03. What you type into fields is not included in the statistics.</p>
+      <p>The statistics do not contain your name or contact details and do not by themselves allow us to identify you; we use them in aggregate to understand how the website is used. If you start a conversation with the assistant, the conversation is linked to the current session and we can see which pages you viewed. In that case the statistics of your session are processed together with the conversation data on the basis of your consent.</p>
+      <p>You can delete these records by clearing the website data in your browser. If you block the website from storing data in your browser, the assistant cannot link your views of different pages together. If you block scripts from va.bymoroz.com, both the statistics and the assistant stop working; the rest of the website keeps working.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s09">
+    <div data-l="ru">
     <h2><span>09</span>Кому мы передаём данные</h2>
     <div class="legal-body">
-      <p>Доступ к данным есть только у сотрудников и исполнителей студии, которым он нужен для работы и которые обязаны соблюдать конфиденциальность. Мы поручаем часть обработки обработчикам, без которых сайт, ассистент и связь не работают:</p>
+      <p>Доступ к данным есть только у сотрудников и исполнителей студии, которым он нужен для работы и которые обязаны соблюдать конфиденциальность. Часть обработки мы поручаем обработчикам, без которых сайт, ассистент и связь не работают:</p>
       <ul>
-        <li>хостинг-провайдерам и сетям доставки контента (в том числе PS.kz и jsDelivr) — для размещения и быстрой загрузки сайта;</li>
+        <li>хостинг-провайдерам, у которых размещены сайт и сервер ассистента, — для работы сайта и ассистента;</li>
         <li>поставщикам технологий искусственного интеллекта, распознавания и синтеза речи — для работы ассистента;</li>
-        <li>почтовым сервисам, мессенджерам (Telegram, WhatsApp), сервисам видеосвязи, CRM и облачным хранилищам — для связи и учёта заявок;</li>
-        <li>сервисам аналитики и защиты от спама — с учётом раздела 08;</li>
+        <li>почтовым сервисам, мессенджерам (Telegram, WhatsApp), сервисам видеосвязи и облачным хранилищам — для связи с вами и учёта заявок;</li>
         <li>бухгалтерам, банкам, платёжным провайдерам и юристам — в рамках исполнения договора и закона.</li>
-        </ul>
+      </ul>
       <p>Обработчики получают только данные, нужные для их задачи, и обрабатывают их по нашему поручению с соблюдением конфиденциальности и мер защиты. Актуальный перечень обработчиков мы предоставим по запросу.</p>
-      <p>Мы также можем передать данные государственным органам и иным лицам, если этого требует закон, а также правопреемнику при реорганизации или передаче бизнеса студии — с сохранением условий этой политики.</p>
+      <p>Кроме того, ваш браузер сам загружает некоторые ресурсы со сторонних серверов. Эти компании получают ваш IP-адрес, сведения о браузере и, как правило, адрес сайта, с которого пришёл запрос, и обрабатывают их по своим правилам:</p>
+      <ul>
+        <li>Google (сервис Google Fonts) — шрифты интерфейса ассистента; загружаются вместе с ассистентом;</li>
+        <li>Vimeo и Kinescope — видеоплееры на страницах проектов; загружаются, когда вы прокручиваете страницу к видео. Плеер Vimeo подключён с параметром, который запрещает ему отслеживать просмотр.</li>
+      </ul>
+      <p>Мы также можем передать данные государственным органам, если этого требует закон, и правопреемнику при реорганизации или передаче бизнеса студии — с сохранением условий этой политики.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>09</span>Who we share data with</h2>
+    <div class="legal-body">
+      <p>Only studio staff and contractors who need the data for their work and are bound by confidentiality have access to it. We entrust part of the processing to processors without whom the website, the assistant and communication would not work:</p>
+      <ul>
+        <li>hosting providers that host the website and the assistant’s server — to run the website and the assistant;</li>
+        <li>providers of AI, speech recognition and speech synthesis technology — to run the assistant;</li>
+        <li>email services, messengers (Telegram, WhatsApp), video call services and cloud storage — to communicate with you and keep track of requests;</li>
+        <li>accountants, banks, payment providers and lawyers — to perform contracts and comply with the law.</li>
+      </ul>
+      <p>Processors receive only the data needed for their task and process it on our instructions, subject to confidentiality and security measures. We will provide an up-to-date list of processors on request.</p>
+      <p>In addition, your browser itself loads some resources from third-party servers. These companies receive your IP address, browser information and usually the address of the website the request came from, and process them under their own rules:</p>
+      <ul>
+        <li>Google (Google Fonts service) — the fonts of the assistant’s interface, loaded together with the assistant;</li>
+        <li>Vimeo and Kinescope — video players on project pages, loaded when you scroll to a video. The Vimeo player is embedded with a parameter that prevents it from tracking viewing.</li>
+      </ul>
+      <p>We may also disclose data to public authorities where the law requires it, and to a successor in the event of a reorganisation or transfer of the studio’s business, subject to the terms of this policy.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s10">
+    <div data-l="ru">
     <h2><span>10</span>Место хранения и трансграничная передача</h2>
     <div class="legal-body">
-      <p>Базы, содержащие персональные данные, мы храним на территории Республики Казахстан, как того требует закон.</p>
-      <p>Некоторые обработчики, прежде всего поставщики технологий искусственного интеллекта, распознавания и синтеза речи, сетей доставки контента, аналитики и мессенджеров, размещают серверы за пределами Казахстана, в том числе в странах, которые могут не обеспечивать защиту данных на уровне Казахстана. Передача данных таким обработчикам — трансграничная. Мы передаём им данные только в объёме, необходимом для работы соответствующей функции, и только при наличии вашего согласия или иного основания, предусмотренного законом.</p>
+      <p>Сайт размещён у казахстанского хостинг-провайдера PS.kz. Сервер ассистента va.bymoroz.com, на котором хранятся разговоры, записи, заявки, персональные страницы предложений и статистика посещений, размещён у [хостинг-провайдер сервера va.bymoroz.com] в [страна размещения сервера]. Базы, содержащие персональные данные, мы храним на территории Республики Казахстан, как того требует пункт 2 статьи 12 Закона.</p>
+      <p>Некоторые обработчики и сторонние сервисы — прежде всего поставщики технологий искусственного интеллекта, распознавания и синтеза речи, мессенджеры, Google, Vimeo и Kinescope — обрабатывают данные на серверах за пределами Казахстана, в том числе в странах, которые могут не обеспечивать защиту персональных данных на уровне Казахстана. Такая передача является трансграничной (статья 16 Закона). Мы передаём данные обработчикам только в объёме, необходимом для работы соответствующей функции, и только с вашего согласия или по иному основанию, предусмотренному законом. Давая согласие, вы соглашаетесь и на трансграничную передачу.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>10</span>Storage location and cross-border transfer</h2>
+    <div class="legal-body">
+      <p>The website is hosted by PS.kz, a Kazakhstan hosting provider. The assistant’s server va.bymoroz.com, which stores conversations, recordings, requests, personalised proposal pages and visit statistics, is hosted by [хостинг-провайдер сервера va.bymoroz.com] in [страна размещения сервера]. We keep databases containing personal data in the Republic of Kazakhstan, as required by Article 12(2) of the Law.</p>
+      <p>Some processors and third-party services — above all providers of AI, speech recognition and speech synthesis technology, messengers, Google, Vimeo and Kinescope — process data on servers outside Kazakhstan, including in countries that may not protect personal data to the level of Kazakhstan. Such transfer is cross-border (Article 16 of the Law). We transfer data to processors only to the extent necessary for the relevant feature and only with your consent or on another ground provided by law. By giving consent, you also agree to cross-border transfer.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s11">
+    <div data-l="ru">
     <h2><span>11</span>Сроки хранения</h2>
     <div class="legal-body">
       <p>Мы храним данные не дольше, чем нужно для целей обработки, если более долгий срок не требуется по закону:</p>
       <ul>
         <li>заявки и переписка, которые не привели к сотрудничеству, — до 3 лет с последнего обращения;</li>
-        <li>голосовые записи разговоров с ассистентом — до 12 месяцев; расшифровки и текстовые разговоры — до 3 лет; если разговор связан с заявкой или договором — в сроки для заявок и договоров;</li>
+        <li>записи голоса из разговоров с ассистентом — до 12 месяцев; расшифровки, переписка в чате и персональные страницы предложений — до 3 лет; если разговор связан с заявкой или договором — в сроки для заявок и договоров;</li>
         <li>данные по договору, документы бухгалтерского и налогового учёта — в течение срока действия договора и сроков, установленных законодательством Республики Казахстан;</li>
-        <li>журналы сервера и технические данные — до 12 месяцев;</li>
-        <li>данные аналитики — в сроки, установленные настройками сервиса аналитики, но не более 26 месяцев;</li>
-        <li>данные для рассылки — до отзыва согласия.</li>
-        </ul>
-      <p>По истечении сроков, по достижении целей или после отзыва согласия данные удаляются или обезличиваются. Резервные копии перезаписываются в ходе обычного цикла, но не позднее 90 дней.</p>
+        <li>статистика посещений, журналы сервера и журналы работы ассистента — до 12 месяцев;</li>
+        <li>данные для рассылки — до отзыва согласия;</li>
+        <li>записи в хранилище браузера — на вашем устройстве до их удаления (подробнее — в <a class="link" href="cookies/">Политике cookie и хранилища браузера</a>).</li>
+      </ul>
+      <p>По истечении сроков, по достижении целей или после отзыва согласия данные удаляются или обезличиваются. Резервные копии перезаписываются в ходе обычного цикла, но не позднее чем через 90 дней.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>11</span>Retention periods</h2>
+    <div class="legal-body">
+      <p>We keep data no longer than necessary for the purposes of processing, unless the law requires a longer period:</p>
+      <ul>
+        <li>requests and correspondence that did not lead to cooperation — up to 3 years from the last contact;</li>
+        <li>voice recordings of conversations with the assistant — up to 12 months; transcripts, chats and personalised proposal pages — up to 3 years; if a conversation relates to a request or contract — for the periods applicable to requests and contracts;</li>
+        <li>contract data, accounting and tax documents — for the term of the contract and the periods established by the law of the Republic of Kazakhstan;</li>
+        <li>visit statistics, server logs and assistant logs — up to 12 months;</li>
+        <li>mailing list data — until consent is withdrawn;</li>
+        <li>browser storage records — on your device until deleted (see the <a class="link" href="cookies/">Cookie and browser storage policy</a>).</li>
+      </ul>
+      <p>When the periods expire, the purposes are achieved or consent is withdrawn, data is deleted or depersonalised. Backups are overwritten in the normal cycle, but no later than after 90 days.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s12">
+    <div data-l="ru">
     <h2><span>12</span>Как мы защищаем данные</h2>
     <div class="legal-body">
       <p>Мы принимаем правовые, организационные и технические меры для защиты данных от неправомерного доступа, изменения, распространения и уничтожения:</p>
       <ul>
-        <li>сайт работает только по защищённому протоколу HTTPS, данные передаются в зашифрованном виде;</li>
-        <li>доступ к данным получают только те, кому он нужен для работы, — по паролям и двухфакторной аутентификации;</li>
+        <li>сайт и ассистент работают только по защищённым протоколам (HTTPS и WSS), данные передаются в зашифрованном виде;</li>
+        <li>доступ к данным получают только те, кому он нужен для работы, — по паролям и с двухфакторной аутентификацией;</li>
         <li>мы выбираем обработчиков, которые обеспечивают защиту данных, и ограничиваем передаваемые им данные;</li>
         <li>мы ведём учёт доступа к данным и регулярно удаляем данные, срок хранения которых истёк.</li>
-        </ul>
+      </ul>
       <p>Если произойдёт утечка или иной инцидент с персональными данными, мы примем меры для его устранения, уведомим уполномоченный орган и, если это затрагивает ваши права, вас — в порядке и сроки, установленные законом.</p>
       <p>Ни один способ передачи и хранения данных в интернете не даёт абсолютной защиты, поэтому мы не можем гарантировать полную безопасность данных, но делаем всё разумно возможное, чтобы их защитить.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>12</span>How we protect data</h2>
+    <div class="legal-body">
+      <p>We take legal, organisational and technical measures to protect data against unauthorised access, alteration, dissemination and destruction:</p>
+      <ul>
+        <li>the website and the assistant work only over secure protocols (HTTPS and WSS), and data is transmitted encrypted;</li>
+        <li>only those who need data for their work get access to it, with passwords and two-factor authentication;</li>
+        <li>we choose processors that protect data and limit the data we pass to them;</li>
+        <li>we keep track of access to data and regularly delete data whose retention period has expired.</li>
+      </ul>
+      <p>In the event of a leak or other personal data incident, we will take measures to remedy it and notify the authorised body and, if it affects your rights, you, in the manner and within the time limits established by law.</p>
+      <p>No method of transmitting or storing data on the internet is completely secure, so we cannot guarantee absolute security, but we do everything reasonably possible to protect your data.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s13">
+    <div data-l="ru">
     <h2><span>13</span>Ваши права</h2>
     <div class="legal-body">
-      <p>Вы вправе:</p>
+      <p>В соответствии со статьёй 24 Закона вы вправе:</p>
       <ul>
-        <li>знать, обрабатываем ли мы ваши данные, и получить сведения о них, в том числе их копию;</li>
-        <li>требовать изменить и дополнить данные, если они неполные, устаревшие или неточные;</li>
-        <li>требовать блокировать или уничтожить данные, обработка которых не соответствует закону;</li>
-        <li>отозвать согласие на обработку и требовать удалить данные, если нет законных оснований для их хранения;</li>
-        <li>отказаться от рассылки и от необязательных cookie;</li>
-        <li>дать согласие или отказать в распространении данных в общедоступных источниках;</li>
-        <li>обжаловать наши действия в уполномоченном органе в сфере защиты персональных данных или в суде.</li>
-        </ul>
-      <p>Чтобы воспользоваться правами, напишите на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> с адреса или из аккаунта, которые вы использовали при обращении к нам. Для защиты ваших данных мы можем попросить подтвердить личность. Мы ответим в сроки, установленные законом.</p>
+        <li>знать, есть ли у нас ваши персональные данные, и получать сведения о целях, источниках и способах их сбора и обработки, о перечне данных и о сроках их обработки, в том числе хранения;</li>
+        <li>требовать изменить и дополнить данные, если для этого есть основания, например если они неполные, устаревшие или неточные;</li>
+        <li>требовать блокировать данные, если есть сведения о нарушении условий их сбора и обработки;</li>
+        <li>требовать уничтожить данные, сбор и обработка которых произведены с нарушением законодательства, а также в других случаях, установленных законом;</li>
+        <li>отозвать согласие на сбор и обработку данных, их передачу третьим лицам и трансграничную передачу, кроме случаев, указанных в пункте 2 статьи 8 Закона;</li>
+        <li>дать согласие или отказать в распространении данных в общедоступных источниках — без вашего отдельного согласия мы ваши данные в таких источниках не публикуем;</li>
+        <li>отказаться от рассылки и удалить записи из хранилища браузера;</li>
+        <li>защищать свои права и законные интересы, в том числе требовать возмещения морального и материального вреда, и обжаловать наши действия в уполномоченном органе в сфере защиты персональных данных или в суде.</li>
+      </ul>
+      <p>Чтобы воспользоваться правами, напишите на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> с адреса или из аккаунта, которые вы использовали при обращении к нам. Если запрос касается разговора с ассистентом, укажите дату и примерное время разговора и контакты, которые вы называли, — так мы его найдём. Для защиты ваших данных мы можем попросить подтвердить личность. Мы ответим в сроки, установленные законом. Дополнительные права посетителей из Европейского союза и России описаны в разделах 16 и 17.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>13</span>Your rights</h2>
+    <div class="legal-body">
+      <p>Under Article 24 of the Law, you have the right to:</p>
+      <ul>
+        <li>know whether we hold your personal data and receive information about the purposes, sources and methods of its collection and processing, the list of data and the processing periods, including retention;</li>
+        <li>request that your data be changed or supplemented where there are grounds, for example if it is incomplete, outdated or inaccurate;</li>
+        <li>request that your data be blocked if there is information that the conditions of its collection and processing were violated;</li>
+        <li>request the destruction of data collected and processed in violation of the law, and in other cases established by law;</li>
+        <li>withdraw consent to the collection and processing of your data, its transfer to third parties and its cross-border transfer, except in the cases set out in Article 8(2) of the Law;</li>
+        <li>give or refuse consent to the dissemination of your data in publicly available sources — we do not publish your data in such sources without your separate consent;</li>
+        <li>unsubscribe from mailings and delete records from browser storage;</li>
+        <li>protect your rights and legitimate interests, including claiming compensation for moral and material damage, and appeal against our actions to the authorised personal data protection body or to court.</li>
+      </ul>
+      <p>To exercise your rights, write to <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> from the address or account you used to contact us. If your request concerns a conversation with the assistant, give the date and approximate time of the conversation and the contact details you mentioned so that we can find it. To protect your data, we may ask you to confirm your identity. We will respond within the time limits established by law. Additional rights of visitors from the European Union and Russia are described in sections 16 and 17.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s14">
+    <div data-l="ru">
     <h2><span>14</span>Несовершеннолетние</h2>
     <div class="legal-body">
-      <p>Сайт и ассистент предназначены для взрослых и представителей компаний. Мы сознательно не собираем данные лиц младше 18 лет без согласия их законных представителей. Если вы узнали, что ребёнок передал нам данные без такого согласия, сообщите нам — мы удалим их.</p>
+      <p>Сайт и ассистент предназначены для взрослых и представителей компаний. Пользоваться ассистентом можно только с 18 лет: это условие указано в карточке согласия. Мы сознательно не собираем данные лиц младше 18 лет. Если вы узнали, что несовершеннолетний передал нам свои данные, сообщите нам — мы их удалим.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>14</span>Minors</h2>
+    <div class="legal-body">
+      <p>The website and the assistant are intended for adults and company representatives. Only persons aged 18 or over may use the assistant: this condition is stated in the consent card. We do not knowingly collect data from persons under 18. If you learn that a minor has given us their data, let us know and we will delete it.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s15">
+    <div data-l="ru">
     <h2><span>15</span>Сторонние сайты и сервисы</h2>
     <div class="legal-body">
-      <p>На сайте есть ссылки на сторонние сайты и сервисы: Telegram, WhatsApp, Instagram, LinkedIn, Facebook, Behance, Awwwards, Dprofile, сайты наших клиентов и другие, а также встроенные материалы. Эти сервисы обрабатывают данные по своим правилам, и мы за них не отвечаем. Перед передачей им данных ознакомьтесь с их политиками конфиденциальности.</p>
+      <p>На сайте есть ссылки на сторонние сайты и сервисы — Telegram, WhatsApp, Instagram, LinkedIn, Facebook, Behance, Awwwards, Dprofile, сайты наших клиентов и другие, кнопки «Поделиться», которые открывают Telegram и Instagram, а также встроенные видео Vimeo и Kinescope. Эти сервисы обрабатывают данные по своим правилам, и мы за них не отвечаем. Прежде чем передать им данные, ознакомьтесь с их политиками конфиденциальности.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>15</span>Third-party websites and services</h2>
+    <div class="legal-body">
+      <p>The website contains links to third-party websites and services — Telegram, WhatsApp, Instagram, LinkedIn, Facebook, Behance, Awwwards, Dprofile, our clients’ websites and others — “Share” buttons that open Telegram and Instagram, and embedded Vimeo and Kinescope videos. These services process data under their own rules, and we are not responsible for them. Before giving them your data, read their privacy policies.</p>
+    </div>
     </div>
   </article>
 
   <article class="legal-sec sr" id="s16">
-    <h2><span>16</span>Изменения политики и контакты</h2>
+    <div data-l="ru">
+    <h2><span>16</span>Посетителям из Европейского союза</h2>
+    <div class="legal-body">
+      <p>Если к обработке ваших данных применяется Общий регламент ЕС по защите данных (GDPR), контролёром является оператор, указанный в разделе 01. Мы обрабатываем данные на следующих основаниях:</p>
+      <ul>
+        <li>согласие (ст. 6(1)(a) GDPR) — разговор с ассистентом и его запись, рассылка;</li>
+        <li>исполнение договора и действия по вашему запросу до его заключения (ст. 6(1)(b)) — ответ на заявку, подготовка предложения, работа над проектом;</li>
+        <li>исполнение юридической обязанности (ст. 6(1)(c)) — бухгалтерский и налоговый учёт;</li>
+        <li>законный интерес (ст. 6(1)(f)) — безопасность сайта и ассистента, статистика посещений, защита от претензий; вы вправе возразить против такой обработки.</li>
+      </ul>
+      <p>Помимо прав из раздела 13 вы вправе получить копию своих данных, потребовать их исправления, удаления или ограничения обработки, получить данные, которые вы нам предоставили, в структурированном машиночитаемом формате и передать их другому лицу, возразить против обработки на основании законного интереса, в любой момент отозвать согласие без ущерба для законности обработки до отзыва, а также подать жалобу в надзорный орган по защите данных в государстве ЕС, где вы живёте или работаете либо где, по вашему мнению, нарушены ваши права.</p>
+      <p>Ваши данные обрабатываются в Казахстане и в странах, где находятся наши обработчики (разделы 09 и 10). Для Казахстана и некоторых других из этих стран нет решения Европейской комиссии о достаточном уровне защиты данных, поэтому там ваши права могут быть защищены слабее, чем в ЕС. Мы передаём данные в такие страны на основании вашего явного согласия, необходимости исполнить договор или выполнить действия по вашему запросу либо надлежащих гарантий, если их предоставляет обработчик (ст. 46 и 49 GDPR).</p>
+      <p>Мы не принимаем решений, основанных исключительно на автоматизированной обработке и порождающих для вас юридические последствия (ст. 22 GDPR). Предоставлять данные необязательно, но без контактов мы не сможем вам ответить.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>16</span>Visitors from the European Union</h2>
+    <div class="legal-body">
+      <p>Where the EU General Data Protection Regulation (GDPR) applies to the processing of your data, the controller is the operator named in section 01. We process data on the following legal bases:</p>
+      <ul>
+        <li>consent (Art. 6(1)(a) GDPR) — the conversation with the assistant and its recording, mailings;</li>
+        <li>performance of a contract and steps taken at your request before entering into it (Art. 6(1)(b)) — replying to your request, preparing a proposal, working on a project;</li>
+        <li>compliance with a legal obligation (Art. 6(1)(c)) — accounting and tax records;</li>
+        <li>legitimate interests (Art. 6(1)(f)) — security of the website and the assistant, visit statistics, defence against claims; you may object to such processing.</li>
+      </ul>
+      <p>In addition to the rights in section 13, you have the right to obtain a copy of your data, to have it rectified or erased or its processing restricted, to receive the data you provided to us in a structured, machine-readable format and transmit it to another controller, to object to processing based on legitimate interests, to withdraw consent at any time without affecting the lawfulness of processing before withdrawal, and to lodge a complaint with a data protection supervisory authority in the EU member state where you live or work or where you believe your rights were infringed.</p>
+      <p>Your data is processed in Kazakhstan and in the countries where our processors are located (sections 09 and 10). There is no European Commission adequacy decision for Kazakhstan and for some of these other countries, so your rights there may be less protected than in the EU. We transfer data to such countries on the basis of your explicit consent, the necessity of performing a contract or taking steps at your request, or appropriate safeguards where the processor provides them (Articles 46 and 49 GDPR).</p>
+      <p>We do not make decisions based solely on automated processing that produce legal effects for you (Art. 22 GDPR). Providing data is not mandatory, but without contact details we cannot reply to you.</p>
+    </div>
+    </div>
+  </article>
+
+  <article class="legal-sec sr" id="s17">
+    <div data-l="ru">
+    <h2><span>17</span>Посетителям из России</h2>
+    <div class="legal-body">
+      <p>Студия находится в Республике Казахстан. Если вы находитесь в России или являетесь гражданином Российской Федерации, ваши данные обрабатываются за пределами Российской Федерации — в Казахстане и в странах, где находятся наши обработчики (разделы 09 и 10). Давая согласие, вы соглашаетесь и на такую обработку.</p>
+      <p>В той мере, в какой к обработке ваших данных применяется Федеральный закон от 27 июля 2006 года № 152-ФЗ «О персональных данных», вы можете воспользоваться правами по нему: получить сведения об обработке ваших данных; потребовать уточнить, блокировать или уничтожить данные, если они неполные, устаревшие, неточные, незаконно получены или не нужны для заявленной цели; отозвать согласие; обжаловать наши действия в уполномоченном органе по защите прав субъектов персональных данных (Роскомнадзоре) или в суде. Запросы мы принимаем по адресу <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> и отвечаем в сроки, установленные этим законом.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>17</span>Visitors from Russia</h2>
+    <div class="legal-body">
+      <p>The studio is located in the Republic of Kazakhstan. If you are in Russia or are a citizen of the Russian Federation, your data is processed outside the Russian Federation — in Kazakhstan and in the countries where our processors are located (sections 09 and 10). By giving consent, you also agree to such processing.</p>
+      <p>To the extent that Federal Law No. 152-FZ of 27 July 2006 “On Personal Data” applies to the processing of your data, you may exercise your rights under it: obtain information about the processing of your data; demand that your data be clarified, blocked or destroyed if it is incomplete, outdated, inaccurate, unlawfully obtained or not necessary for the stated purpose; withdraw consent; and appeal against our actions to the authorised body for the protection of the rights of personal data subjects (Roskomnadzor) or to court. We accept requests at <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> and respond within the time limits established by that law.</p>
+    </div>
+    </div>
+  </article>
+
+  <article class="legal-sec sr" id="s18">
+    <div data-l="ru">
+    <h2><span>18</span>Изменения политики и контакты</h2>
     <div class="legal-body">
       <p>Мы можем изменять политику, в том числе при появлении на сайте новых функций или изменении законодательства. Новая редакция вступает в силу с момента публикации на этой странице, если в ней не указано иное. Дата действующей редакции указана в содержании. О существенных изменениях, которые затрагивают данные, полученные с вашего согласия, мы сообщим на сайте, а при необходимости запросим согласие снова.</p>
-      <p>По всем вопросам, связанным с персональными данными, пишите на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> или звоните по номеру <a class="link" href="tel:+77780987723">+7 778 098-77-23</a>.</p>
+      <p>По всем вопросам, связанным с персональными данными, пишите на <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> или звоните по номеру <a class="link" href="tel:+77780987723">+7 778 098-77-23</a>. Письменные обращения можно направить по адресу оператора, указанному в разделе 01.</p>
+    </div>
+    </div>
+    <div data-l="en" lang="en" hidden>
+    <h2><span>18</span>Changes to the policy and contacts</h2>
+    <div class="legal-body">
+      <p>We may change this policy, including when new features appear on the website or the law changes. A new version takes effect when it is published on this page unless it states otherwise. The date of the current version is shown in the table of contents. We will announce material changes affecting data obtained with your consent on the website and, where necessary, ask for your consent again.</p>
+      <p>For any questions about personal data, write to <a class="link" href="mailto:hello@bymoroz.com">hello@bymoroz.com</a> or call <a class="link" href="tel:+77780987723">+7 778 098-77-23</a>. Written requests can be sent to the operator’s address given in section 01.</p>
+      <p>This English text is a translation provided for convenience. If it differs from the Russian version, the Russian version prevails.</p>
+    </div>
     </div>
   </article>
   </div>
 </section>
 <div class="page-sec page-sec--foot"></div>
 </main>
+<!-- Первую раскладку страницы браузер делает здесь, пока скрипты ещё грузятся: самая дорогая (холодная) часть
+     раскладки уходит из кадра после site.js, и первый кадр со скриптами считается быстро -->
+<script>document.body.offsetHeight</script>
 
 <footer class="foot foot--map wrap">
   <a class="foot-logo" href="./" aria-label="MOROZ — на главную"><span class="logo-mark" aria-hidden="true"><canvas></canvas></span><span class="foot-logo__m" aria-hidden="true"><span>m<span class="r">®</span></span></span></a>
@@ -275,18 +575,39 @@
     <ul class="foot-col foot-col--a"><li><a class="link" href="projects/" data-i18n="projects">Проекты</a></li></ul>
     <ul class="foot-col foot-col--c"><li><a class="link" href="contacts/" data-i18n="contacts">Контакты</a></li></ul>
   </nav>
-  <div class="foot-base"><span>©2026 MOROZ</span><a class="link" href="privacy/">Политика конфиденциальности</a></div>
+  <div class="foot-base" style="flex-wrap: wrap"><span>©2026 MOROZ</span><nav class="foot-soc" aria-label="Правовая информация" data-en-label="Legal"><a class="link" href="privacy/" aria-current="page" data-en="Privacy policy">Политика конфиденциальности</a><a class="link" href="terms/" data-en="Terms of use">Пользовательское соглашение</a><a class="link" href="cookies/" data-en="Cookie policy">Политика cookie</a><a class="link" href="consent/" data-en="Consent to data processing">Согласие на обработку данных</a></nav></div>
   <div class="foot-works" id="works" aria-label="Проекты"><div class="works-grid"></div></div>
 </footer>
 
 
-<script src="assets/projects-data.js?v=12"></script>
+<script src="assets/projects-data.js?v=16"></script>
 <script src="assets/lenis.min.js?v=1"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js" } }</script>
-<script src="assets/site.js?v=89"></script>
-<script src="assets/works.js?v=5"></script>
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js": "./assets/vendor/three.module.min.js", "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/SVGLoader.js": "./assets/vendor/SVGLoader.js", "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.min.js": "./assets/vendor/opentype.module.js" } }</script>
+<script src="assets/site.js?v=94"></script>
+<script src="assets/works.js?v=8"></script>
+<script id="legal-lang">
+(function () {
+  var root = document.documentElement, cur = null, titles = { ru: document.title, en: 'MOROZ Privacy Policy' };
+  var blocks = [].slice.call(document.querySelectorAll('[data-l]'));
+  var texts = [].slice.call(document.querySelectorAll('[data-en]'));
+  var labels = [].slice.call(document.querySelectorAll('[data-en-label]'));
+  texts.forEach(function (el) { el.setAttribute('data-ru', el.getAttribute('aria-label') || el.textContent); });
+  labels.forEach(function (el) { el.setAttribute('data-ru-label', el.getAttribute('aria-label')); });
+  function apply() {
+    var en = /^en/i.test(root.lang || '');
+    if (en === cur) return;
+    cur = en;
+    blocks.forEach(function (el) { el.hidden = el.getAttribute('data-l') !== (en ? 'en' : 'ru'); });
+    texts.forEach(function (el) { var t = el.getAttribute(en ? 'data-en' : 'data-ru'); if (el.textContent !== t) el.textContent = t; });
+    labels.forEach(function (el) { el.setAttribute('aria-label', el.getAttribute(en ? 'data-en-label' : 'data-ru-label')); });
+    document.title = en ? titles.en : titles.ru;
+    if (window.MOROZ && window.MOROZ.roll) window.MOROZ.roll();
+  }
+  document.addEventListener('moroz:lang', apply);
+  apply();
+})();
+</script>
 <button class="vewoo-label" type="button" data-i18n="vewooRun">Запустить VEWOO</button>
-<script src="https://va.bymoroz.com/moroz/widget.js" defer></script>
 <div id="vt-end" hidden></div>
 </body>
 </html>

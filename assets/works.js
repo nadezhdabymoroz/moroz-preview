@@ -3,21 +3,38 @@
   var section = document.getElementById('works');
   if (!section || !DATA.length) return;
   var track = section.querySelector('.works-grid');
+  // .work is 44vw (<=720px), else clamp(200px, 17vw, 300px)
+  var PIC = window.MOROZ_PIC, SIZES = '(max-width: 720px) 44vw, (max-width: 1176px) 200px, (max-width: 1765px) 17vw, 300px';
+  function poster(p) {
+    var a = ' alt="" loading="lazy" decoding="async" draggable="false"';
+    return PIC ? PIC(p.poster, p.posterW || PIC.COVER_W, SIZES, a, true) : '<img src="' + p.poster + '"' + a + '>';
+  }
+  // Обложки — с data-srcset/data-src, настоящие адреса подставляем, когда первый экран отрисован: иначе ближайшие к экрану «ленивые»
+  // картинки стартуют ещё до первой отрисовки и отнимают канал у первого экрана (постер шоурила, шрифты)
+  var picsOn = false;
+  function activate() {
+    if (!picsOn) return;
+    [].forEach.call(track.querySelectorAll('source[data-srcset]'), function (s) { s.srcset = s.getAttribute('data-srcset'); s.removeAttribute('data-srcset'); });
+    [].forEach.call(track.querySelectorAll('img[data-src]'), function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+  }
 
   function cards(copy) {
     return DATA.map(function (p) {
     return '<article class="work"' + (copy ? ' aria-hidden="true"' : '') + '>' +
       '<a class="work-link" href="projects/' + p.slug + '/" data-slug="' + p.slug + '" data-cursor="view" draggable="false"' + (copy ? ' tabindex="-1"' : '') + '>' +
         '<span class="work-img" style="background:' + ((p.colors && p.colors[0]) || '#888') + '">' +
-          '<img src="' + p.poster + '" alt="" loading="lazy" decoding="async" draggable="false">' +
+          poster(p) +
           (p.preview ? '<video class="work-vid" muted loop playsinline preload="none" data-src="' + p.preview + '" aria-hidden="true"></video>' : '') +
         '</span>' +
         '<span class="work-cap"><span class="work-name link">' + M.esc(M.pick(p.title)) + '</span></span>' +
       '</a></article>';
     }).join('');
   }
-  track.innerHTML = cards(false) + cards(true) + cards(true);
+  // На старте — один комплект карточек. Две копии нужны только бесконечной ленте: их дописывает addCopies (ниже), когда
+  // лента подходит к экрану, — в первой отрисовке страницы так на ~700 узлов DOM меньше
+  track.innerHTML = cards(false);
   M.roll(track);
+  M.afterFirst(function () { picsOn = true; activate(); });
   var feed = matchMedia('(max-width: 960px)');
   function links() {
     [].forEach.call(track.querySelectorAll('.work-link'), function (a) { a.href = feed.matches ? 'projects/#' + a.dataset.slug : 'projects/' + a.dataset.slug + '/'; });
@@ -25,8 +42,11 @@
   links();
   if (feed.addEventListener) feed.addEventListener('change', links);
 
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    [].forEach.call(track.querySelectorAll('.work-link'), function (link) {
+  var HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function hookPreviews() {
+    if (!HOVER) return;
+    [].forEach.call(track.querySelectorAll('.work-link:not([data-hooked])'), function (link) {
+      link.setAttribute('data-hooked', '');
       var v = link.querySelector('.work-vid'), off = 0;
       if (!v) return;
       link.addEventListener('mouseenter', function () {
@@ -41,6 +61,7 @@
       });
     });
   }
+  hookPreviews();
 
   var userAt = 0;
   function userScroll() { userAt = performance.now(); }
@@ -94,12 +115,31 @@
     }
     raf = seen ? requestAnimationFrame(run) : 0;
   }
-  measure();
-  addEventListener('resize', measure);
-  addEventListener('load', measure);
+  // Копии дописываются, когда лента показалась (в свободную минуту): одного комплекта ей хватает на минуты хода.
+  // Лента не прыгает: та же позиция, только уже во втором комплекте
+  var copied = false;
+  function addCopies() {
+    if (copied) return;
+    copied = true;
+    var keep = track.scrollLeft;
+    track.insertAdjacentHTML('beforeend', cards(true) + cards(true));
+    activate();
+    M.roll(track);
+    links();
+    hookPreviews();
+    measure();
+    if (setW) { pos = setW + keep; wrapPos(); track.scrollLeft = pos; }
+  }
+  requestAnimationFrame(measure);
+  // в кадре, а не синхронно: resize и load приходят во время загрузки, синхронный замер пересчитывал раскладку страницы
+  var mId = 0; function measureSoon() { if (!mId) mId = requestAnimationFrame(function () { mId = 0; measure(); }); }
+  addEventListener('resize', measureSoon);
+  addEventListener('load', measureSoon);
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
     seen = es[0].isIntersecting;
+    if (seen && !copied) (window.requestIdleCallback || setTimeout)(addCopies, { timeout: 600 });
     if (seen && !raf) { last = 0; raf = requestAnimationFrame(run); }
   }).observe(track);
+  else addCopies();
   raf = requestAnimationFrame(run);
 })();

@@ -1,11 +1,42 @@
 
 window.MOROZ_SHOWREEL = {
   teaser: 'media/HShowreel2026ShortHD.mp4',
-  teaserPoster: 'media/HShowreel2026ShortHD.jpg',
+  teaserHevc: 'media/HShowreel2026ShortHD-hevc.mp4',
+  teaserFHD: 'media/HShowreel2026ShortFHD.mp4',          // 1080p: для больших и ретина-экранов (выбор — в index.html)
+  teaserFHDHevc: 'media/HShowreel2026ShortFHD-hevc.mp4',
+  teaserPoster: 'media/HShowreel2026ShortHD-poster.jpg', // кадр со знаком (1,2 с): ролик стартует с него же
+  teaserFrom: 1.2,
   hevc: 'media/showreel-hevc.mp4',
   video: 'media/showreel.mp4',
   poster: 'media/showreel.jpg'
 };
+
+// <picture> markup for a media JPG: AVIF + WebP sources (name.avif/.webp, plus name-800/-1400 width
+// variants that exist only when the JPG is wider; covers also have -400 for small tiles), JPG <img> as fallback.
+// src: JPG path; w: the JPG's real pixel width (0 = no width descriptors); sizes: sizes attribute;
+// img: the rest of the <img> attributes (leading space); lazy: emit data-srcset / data-src instead.
+window.MOROZ_PIC = (function () {
+  var VARS = [800, 1400], COVER_VARS = [400, 800, 1400];
+  function srcset(src, w, ext) {
+    var s = src.replace(/\.jpe?g$/i, '');
+    if (!w) return s + '.' + ext;
+    return (/^media\/covers\//.test(src) ? COVER_VARS : VARS).filter(function (v) { return v < w; }).map(function (v) { return s + '-' + v + '.' + ext + ' ' + v + 'w'; })
+      .concat(s + '.' + ext + ' ' + w + 'w').join(', ');
+  }
+  function pic(src, w, sizes, img, lazy) {
+    var s = lazy ? 'data-src' : 'src';
+    if (!src || !/^media\/.+\.jpe?g$/i.test(src)) return '<img ' + s + '="' + (src || '') + '"' + img + '>';
+    var a = lazy ? 'data-srcset' : 'srcset', sz = w && sizes ? ' sizes="' + sizes + '"' : '';
+    return '<picture style="display:contents">' +
+      '<source type="image/avif" ' + a + '="' + srcset(src, w, 'avif') + '"' + sz + '>' +
+      '<source type="image/webp" ' + a + '="' + srcset(src, w, 'webp') + '"' + sz + '>' +
+      '<img ' + s + '="' + src + '"' + img + '></picture>';
+  }
+  pic.srcset = srcset;
+  pic.COVER_W = 1080;   // media/covers/*.jpg
+  pic.POSTER_W = 1280;  // media/cases/*/NN-poster.jpg
+  return pic;
+})();
 
 window.MOROZ_PROJECTS = [
   {
@@ -14,9 +45,9 @@ window.MOROZ_PROJECTS = [
     title: 'AGS',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'Abylai Global Solutions',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'Abylai Global Solutions (AGS) — инвестиционная компания, лицензированная в МФЦА: брокерское обслуживание, управление активами и инвестиционные фонды. Мы разработали дизайн сайта со строгой сеткой, сдержанной тёмно-синей палитрой и объёмной графикой. Сложные финансовые продукты — структура портфеля, доходность стратегий, купонные выплаты — читаются легко, а кнопка «Стать клиентом» всегда под рукой.' },
     url: null,
     behance: null,
     dprofile: null,
@@ -51,8 +82,8 @@ window.MOROZ_PROJECTS = [
     year: null,
     category: null,
     client: 'Bissengali Crane',
-    services: null,
-    text: null,
+    services: ['UI дизайн', 'UX дизайн', 'Брендинг'],
+    text: { ru: 'Bissengali Crane — компания, которая 20 лет выполняет грузоподъёмные и такелажные работы, обслуживает технику и обучает персонал. Мы разработали фирменный стиль — монограмму «B» и контрастную жёлто-синюю палитру — и сайт, где услуги и техника показаны через инженерные чертежи и 3D-модели кранов.' },
     url: 'https://bnkran.kz/',
     behance: 'https://www.behance.net/gallery/229812519/Bissengali-Crane-Web-Branding',
     dprofile: null,
@@ -68,9 +99,9 @@ window.MOROZ_PROJECTS = [
     title: 'CIG',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'Community of Independent Geoscientists',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'Community of Independent Geoscientists (CIG) — сообщество независимых специалистов наук о Земле и признанная профессиональная организация (RPO) при KAZRC, которая участвует в развитии подходов к подготовке и проверке публичных отчётов. Мы разработали дизайн сайта, который собирает жизнь сообщества в одном месте: мероприятия, новости, экспертов исполнительного комитета, проверку отчётов по стандарту KAZRC и понятный путь вступления — от заявки до договора. Глубокие бирюзовые тона и объёмные формы фирменного знака делают его технологичным и узнаваемым.' },
     url: null,
     behance: null,
     dprofile: null,
@@ -86,9 +117,9 @@ window.MOROZ_PROJECTS = [
     title: 'Haller Lomax',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'Haller Lomax',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'Haller Lomax — юридическая фирма, которая консультирует бизнес и опирается на глубокое знание Казахстана: экологическое право, строительство и другие практики. Мы разработали дизайн англоязычного сайта в строгой редакционной эстетике: антиква, сдержанная монохромная палитра и выразительная фотография подчёркивают экспертизу фирмы, а практики, награды и медиаресурсы собраны в ясную структуру.' },
     url: null,
     behance: null,
     dprofile: null,
@@ -104,9 +135,9 @@ window.MOROZ_PROJECTS = [
     title: 'Mergers',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'MergersCorp',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'MergersCorp — американская инвестиционно-банковская компания, которая специализируется на сделках M&A и корпоративном консалтинге для компаний по всему миру. Мы разработали дизайн англоязычного сайта в глубоком синем цвете с образом земного шара: услуги, отрасли, завершённые сделки и команда собраны в строгую, солидную структуру с понятными призывами оставить заявку на консультацию или бесплатную оценку бизнеса.' },
     url: null,
     behance: null,
     dprofile: null,
@@ -159,9 +190,9 @@ window.MOROZ_PROJECTS = [
     title: 'PinCode',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'PinCode',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'PinCode — сервис тестов, который помогает раскрыть потенциал: от IQ- и EQ-тестов до диагностики талантов ребёнка и профориентации для бизнеса. Мы разработали дизайн англоязычного сайта на контрасте графита и белого: чёрно-белые иллюстрации в технике гравюры, карточки тестов и яркие цветные акценты превращают знакомство с тестами в увлекательное путешествие.' },
     url: null,
     behance: null,
     dprofile: null,
@@ -291,9 +322,9 @@ window.MOROZ_PROJECTS = [
     title: 'Торгово-промышленная группа «Титан»',
     year: null,
     category: null,
-    client: null,
-    services: null,
-    text: null,
+    client: 'ТПГ «Титан»',
+    services: ['UI дизайн', 'UX дизайн'],
+    text: { ru: 'Торгово-промышленная группа «Титан» представляет кабину обеспыливания TITAN AIRLOCK — оборудование для быстрой очистки персонала от пыли на горнодобывающих и промышленных предприятиях. Мы разработали дизайн сайта, где продукт раскрывается через 3D-визуализацию: устройство кабины, автоматический обдув, управление и безопасность показаны наглядно, а отраслевые решения и команда компании дополняют картину.' },
     url: null,
     behance: null,
     dprofile: null,

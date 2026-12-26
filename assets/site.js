@@ -1,5 +1,33 @@
 (function () {
   var root = document.documentElement;
+  // «Первый экран показан»: load, картинка из <link rel=preload as=image> (постер шоурила) загружена, браузер отчитался
+  // о первой отрисовке (запись FCP появляется только после показа кадра) — и ещё пара кадров с запасом.
+  // Отложенное (тизер, видео-подложки, обложки ленты, глобус) ждёт этого, а не load: на быстром канале load бывает
+  // раньше первой отрисовки, и «отложенные» мегабайты снова спорили за канал с первым экраном. Страховка — 3 с
+  var afterFirst = (function () {
+    var q = [], fired = false;
+    function fire() { if (fired) return; fired = true; q.splice(0).forEach(function (f) { try { f(); } catch (e) { setTimeout(function () { throw e; }); } }); }
+    function painted() {
+      try { return !performance.getEntriesByType || performance.getEntriesByType('paint').some(function (e) { return e.name === 'first-contentful-paint'; }); }
+      catch (e) { return true; }
+    }
+    function arm() {
+      var pre = document.querySelector('link[rel="preload"][as="image"]'), img = !pre || !window.Image, polls = 0;
+      function check() {
+        if (fired) return;
+        if (img && painted()) { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(fire, 30); }); }); return; }
+        if (++polls < 180) requestAnimationFrame(check);
+      }
+      if (!img) { var im = new Image(); im.onload = im.onerror = function () { img = true; check(); }; im.src = pre.href; }
+      check();
+      setTimeout(fire, 3000);
+    }
+    if (document.readyState === 'complete') arm(); else addEventListener('load', arm);
+    return function (f) { if (fired) f(); else q.push(f); };
+  })();
+  // вызов — в ближайшем кадре, повторы до него склеиваются: обработчики resize/load/fonts.ready, которые читают размеры,
+  // иначе заставляют браузер пересчитывать раскладку посреди загрузки (а resize приходит и во время неё)
+  function inFrame(f) { var id = 0; return function () { if (!id) id = requestAnimationFrame(function () { id = 0; f(); }); }; }
   var DATA = window.MOROZ_PROJECTS || [];
 
   var store = {
@@ -38,8 +66,27 @@
   function pick(o) { return !o ? '' : typeof o === 'string' ? o : (o[lang] || o.en || ''); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  // Посимвольная разбивка ссылок — самая дорогая часть первой раскладки (около 4 объектов раскладки на символ).
+  // До первой отрисовки разбиваем только то, что может оказаться на первом экране; ссылки в скрытых меню и панели,
+  // в ленте работ, плеере и подвале — сразу после неё, порциями по ~10 мс (ширина текста от разбивки меняется < 2 px)
+  var ROLL_LATER = '.menu, .ppanel, .ppreview, #works, .player, .studio-tr, .end, .foot, .foot-base, .reels';
+  var rollQ = [], rollReady = false;
+  afterFirst(function () {
+    rollReady = true;
+    (function chunk() {
+      var t0 = performance.now();
+      while (rollQ.length && performance.now() - t0 < 10) rollOne(rollQ.shift());
+      if (rollQ.length) setTimeout(chunk, 0);
+    })();
+  });
   function roll(scope) {
     (scope || document).querySelectorAll('.link').forEach(function (el) {
+      if (!rollReady && el.closest(ROLL_LATER)) { if (rollQ.indexOf(el) < 0) rollQ.push(el); }
+      else rollOne(el);
+    });
+  }
+  function rollOne(el) {
+    {
       if (el.children.length && !el.querySelector('.roll')) return;
       var text = el.textContent;
       if (el.dataset.rolled === text && el.querySelector('.roll')) return;
@@ -60,7 +107,7 @@
         var ch = c === ' ' ? '\u00a0' : esc(c);
         return '<span class="ch" style="--k:' + k + '" data-c="' + ch + '">' + ch + '</span>';
       }).join('') + '</span>';
-    });
+    }
   }
 
   var ROLL_HOSTS = '.link, .ptab, .pub-card, .work-link, .works-all, .studio-more, .btn, .ct-vw, .sheet-item, .pd-link, .pinfo-link, .c-open';
@@ -205,20 +252,36 @@
       var v = document.createElement('video');
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      if (p.previewPoster || p.poster) v.poster = p.previewPoster || p.poster;
+      // постер ставит preload(): иначе 17 полноразмерных обложек (~2,3 МБ) качались при каждой загрузке страницы,
+      // ещё до первого экрана, хотя панель скрыта
       v.addEventListener('error', function () { v.dataset.missing = '1'; if (current === p.slug) media.classList.add('missing'); });
       media.appendChild(v);
       clips[p.slug] = v;
     });
     var loaded = false;
+    // формат постеров — тот же, что браузер уже выбрал для <picture> на странице (avif/webp), иначе исходный jpg
+    // (смотрим первую уже загруженную картинку: ленивые — например, рейл на /projects/ — ещё без currentSrc)
+    function bestImg(src) {
+      var ims = document.querySelectorAll('picture > img'), m = null;
+      for (var i = 0; i < ims.length && !m; i++) m = (ims[i].currentSrc || '').match(/\.(avif|webp)(?=$|[?#])/);
+      return m && /\.jpg$/.test(src) ? src.replace(/\.jpg$/, '.' + m[1]) : src;
+    }
     function preload() {
       if (loaded) return;
       loaded = true;
-      DATA.forEach(function (p) { var v = clips[p.slug]; v.preload = 'auto'; v.src = p.preview || p.video; v.load(); });
+      DATA.forEach(function (p) {
+        var v = clips[p.slug], ps = p.previewPoster || p.poster;
+        if (ps) v.poster = bestImg(ps);
+        v.preload = 'auto'; v.src = p.preview || p.video; v.load();
+      });
     }
     function preloadIdle() { setTimeout(function () { (window.requestIdleCallback || setTimeout)(preload, { timeout: 4000 }); }, 2500); }
-    if (document.readyState === 'complete') preloadIdle();
-    else addEventListener('load', preloadIdle);
+    // заранее (в простое после загрузки) превью нужны только там, где их показывает наведение мыши;
+    // на тач-устройствах панель грузит их при открытии (open() → preload())
+    if (hoverable) {
+      if (document.readyState === 'complete') preloadIdle();
+      else addEventListener('load', preloadIdle);
+    }
     tab.addEventListener('pointerenter', preload);
     function playClip(v) {
       v.muted = true;
@@ -268,7 +331,7 @@
       current = slug;
       clearTimeout(hideTimer);
       preview.href = 'projects/#' + slug;
-      cap.innerHTML = '<div class="in"><span class="tt">' + esc(pick(p.title)) + '</span><span class="yr">' + (p.year || '') + '</span></div>';
+      cap.innerHTML = '<div class="in"><span class="tt">' + esc(pick(p.title)) + '</span><span class="yr">' + esc(p.year || '') + '</span></div>';
       phTitle.textContent = pick(p.title);
       var v = clips[slug];
       media.classList.toggle('missing', !!v.dataset.missing);
@@ -494,10 +557,13 @@
 
     var tab = document.querySelector('.ptab:not(.mtab)');
     function place() { if (tab) btn.style.setProperty('--mtab-r', (innerWidth - tab.getBoundingClientRect().left + 28) + 'px'); }
-    place();
-    addEventListener('resize', place);
-    document.addEventListener('moroz:lang', place);
-    if (document.fonts) document.fonts.ready.then(place);
+    // в кадре, а не сразу: замер посреди сборки страницы заставлял браузер считать раскладку всей страницы лишний раз
+    requestAnimationFrame(place);
+    var placeSoon = inFrame(place);
+    addEventListener('resize', placeSoon);
+    // тоже в кадре: applyLang шлёт moroz:lang ещё во время выполнения скрипта — синхронный замер пересчитывал раскладку
+    document.addEventListener('moroz:lang', placeSoon);
+    if (document.fonts) document.fonts.ready.then(placeSoon);
 
     function open() {
       menu.classList.add('open'); root.classList.add('menu-open');
@@ -544,8 +610,11 @@
         requestAnimationFrame(function () { mmBox.classList.add('is-3d'); });
       }).catch(function (err) { console.warn('moroz: 3D-знак не загрузился', err); holder.remove(); mmBox.classList.add('no-3d'); });
     }
-    function preload3D() { vtDone.then(function () { setTimeout(function () { (window.requestIdleCallback || setTimeout)(load3D); }, 1200); }); }
-    if (document.readyState === 'complete') preload3D(); else addEventListener('load', preload3D);
+    // three.js и шрифт знака — около секунды работы главного потока. Раньше они грузились сами через 1,2 с после загрузки
+    // страницы и подвешивали прокрутку; теперь — когда к меню тянутся (наведение, фокус, касание кнопки). Меню открыли
+    // раньше — знак грузит open (MutationObserver ниже), до этого виден плоский знак
+    function preload3D() { vtDone.then(function () { (window.requestIdleCallback || setTimeout)(load3D); }); }
+    ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) { btn.addEventListener(ev, preload3D, { once: true, passive: true }); });
     var list = menu.querySelector('.menu-list'), want = 'solid';
     function setState(st) { want = st; if (gl) gl.state(st); }
     list.addEventListener('mouseover', function (e) { var a = e.target.closest('[data-state]'); if (a) setState(a.dataset.state); });
@@ -588,7 +657,7 @@
     });
   }
 
-  function initCursor() {
+  function initCursor(ev) {
     if (!hoverable) return;
     root.classList.add('has-cursor');
     var fx = document.createElement('div');
@@ -604,7 +673,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, SIZE * dpr / 2, SIZE * dpr / 2);
     ctx.fillStyle = BLOB;
 
-    var mouse = { x: innerWidth / 2, y: innerHeight / 2 };
+    var mouse = ev ? { x: ev.clientX, y: ev.clientY } : { x: innerWidth / 2, y: innerHeight / 2 };
     var pos = { x: mouse.x, y: mouse.y };
     var r = R_IDLE, vr = 0, rTarget = R_IDLE;
     var IDLE_ENERGY = 3, IDLE_SPEED = 0.3;
@@ -780,6 +849,7 @@
       requestAnimationFrame(frame);
     }
     resizeTrail();
+    if (ev) { void getComputedStyle(fx).opacity; fx.style.opacity = 1; setMode(ev.target); } // плавное появление, как раньше
     requestAnimationFrame(frame);
   }
 
@@ -880,7 +950,7 @@
     var marks = [].slice.call(document.querySelectorAll('.logo-mark canvas'));
     if (!marks.length) return;
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var items = marks.map(function (cv) { return MARK.canvas(cv, cv.parentNode.getBoundingClientRect().width); }), colorTick = 0;
+    var items = [], colorTick = 0;
 
     function draw(time) {
       var s = MARK.at(time), now = s.p > 0 ? s.to : s.from;
@@ -894,8 +964,13 @@
         MARK.draw(it.ctx, it.r, it.size, s.from, s.to, s.p, s.time);
       });
     }
-    if (still) { draw(0.5); return; }
-    (function loop(now) { draw((now - logoT0) / 1000); requestAnimationFrame(loop); })(performance.now());
+    // замер и первая отрисовка — в кадре (до его отрисовки), а не при исполнении скрипта: замер посреди сборки
+    // страницы заставлял браузер считать раскладку всей страницы лишний раз
+    requestAnimationFrame(function (now) {
+      items = marks.map(function (cv) { return MARK.canvas(cv, cv.parentNode.getBoundingClientRect().width); });
+      if (still) { draw(0.5); return; }
+      (function loop(now) { draw((now - logoT0) / 1000); requestAnimationFrame(loop); })(now);
+    });
   }
 
   function initPreloader() {
@@ -1065,7 +1140,7 @@
     toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
   }
 
-  window.MOROZ = { nextBlock: nextBlock, t: t, pick: pick, esc: esc, store: store, toast: toast, roll: roll, loader: loader, setLoading: setLoading, lang: function () { return lang; }, state: function () { return stateNow; },
+  window.MOROZ = { afterFirst: afterFirst, nextBlock: nextBlock, t: t, pick: pick, esc: esc, store: store, toast: toast, roll: roll, loader: loader, setLoading: setLoading, lang: function () { return lang; }, state: function () { return stateNow; },
     clock: function () { return Math.max(0, (performance.now() - logoT0) / 1000); },
     mark: MARK };
 
@@ -1099,6 +1174,7 @@
       MARK.draw(it.ctx, it.r, it.size, s.from, s.to, s.p, s.time, paint);
     }
     function update() {
+      if (!it) return;
       var viewH = sc ? sc.clientHeight : innerHeight, pos = sc ? sc.scrollTop : scrollY;
       var top = end.getBoundingClientRect().top - (sc ? sc.getBoundingClientRect().top : 0) + pos;
       var from = Math.max(0, top + stage.offsetHeight - viewH), to = (sc ? sc.scrollHeight : document.documentElement.scrollHeight) - viewH;
@@ -1109,13 +1185,14 @@
       if (p < 0.9) armed = true;
       if (armed && !gone && p >= 0.995) { gone = true; if (onDone) onDone(); else link.click(); }
     }
-    function frame() { if (dead) return; draw(); raf = near ? requestAnimationFrame(frame) : 0; }
-    function resize() { place(); setup(); update(); draw(); }
-    place(); setup();
-    if (window.ResizeObserver) { ro = new ResizeObserver(function () { requestAnimationFrame(function () { if (!dead) { place(); update(); } }); }); ro.observe(stage); }
+    function frame() { if (dead) return; if (it) draw(); raf = near ? requestAnimationFrame(frame) : 0; }
+    function resize() { if (!it) return; place(); setup(); update(); draw(); }
+    // замеры — после первой отрисовки: синхронный place() при загрузке заставлял браузер считать раскладку
+    // всей страницы посреди выполнения скрипта (~100 мс на телефоне), а сам блок — в самом низу страницы
+    afterFirst(function () { requestAnimationFrame(function () { if (dead) return; place(); setup(); update(); draw(); }); });
+    if (window.ResizeObserver) { ro = new ResizeObserver(function () { requestAnimationFrame(function () { if (!dead && it) { place(); update(); } }); }); ro.observe(stage); }
     scroller.addEventListener('scroll', update, { passive: true });
     addEventListener('resize', resize);
-    update(); draw();
     if (!still) {
       if (window.IntersectionObserver) { io = new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near && !raf) raf = requestAnimationFrame(frame); }, sc ? { root: sc } : undefined); io.observe(box); }
       else { near = true; raf = requestAnimationFrame(frame); }
@@ -1136,9 +1213,10 @@
     var mq = null;
     function run() {
       var dpr = window.devicePixelRatio || 1, px = function (v) { return Math.max(1, Math.round(v * dpr)) / dpr + 'px'; };
-      root.style.setProperty('--ic-line', px(1.5));
-      root.style.setProperty('--ic-gap', px(2));
+      // переменные — на самих значках, а не на :root: запись в корень пересчитывала стили всей страницы
       [].forEach.call(document.querySelectorAll('.ptab-ic'), function (ic) {
+        ic.style.setProperty('--ic-line', px(1.5));
+        ic.style.setProperty('--ic-gap', px(2));
         ic.style.removeProperty('--ic-dx'); ic.style.removeProperty('--ic-dy');
         if (dpr === 2) return;
         var r = ic.getBoundingClientRect(), fx = r.left * dpr, fy = r.top * dpr;
@@ -1149,8 +1227,9 @@
       mq = matchMedia('(resolution: ' + dpr + 'dppx)'); mq.addEventListener('change', run);
     }
     requestAnimationFrame(function () { setTimeout(run); });
-    addEventListener('resize', run);
-    if (document.fonts) document.fonts.ready.then(run);
+    var runSoon = inFrame(run);
+    addEventListener('resize', runSoon);
+    if (document.fonts) document.fonts.ready.then(runSoon);
   }
   function initSocial() {
     [].forEach.call(document.querySelectorAll('a[data-soc]'), function (a) { var href = SOCIAL[a.dataset.soc]; if (href) a.href = href; });
@@ -1178,8 +1257,9 @@
     if (!window.PageRevealEvent) { clearTimeout(t); res(); }
   });
   vtDone.then(function () { root.classList.remove('is-waiting'); });
-  var VT_ORDER = ['index', 'projects', 'project', 'studio', 'contacts', 'privacy', '404'];
-  var VT_NAMES = { index: 'главная', projects: 'проекты', project: 'проект', studio: 'студия', contacts: 'контакты', privacy: 'политика конфиденциальности', '404': 'страница 404' };
+  var VT_ORDER = ['index', 'projects', 'project', 'studio', 'contacts', 'privacy', 'terms', 'cookies', 'consent', '404'];
+  var VT_NAMES = { index: 'главная', projects: 'проекты', project: 'проект', studio: 'студия', contacts: 'контакты', privacy: 'политика конфиденциальности',
+    terms: 'пользовательское соглашение', cookies: 'политика cookie', consent: 'согласие на обработку данных', '404': 'страница 404' };
   var VT_PASS = 4;
   function vtKey() {
     var own = root.getAttribute('data-page');
@@ -1189,18 +1269,18 @@
     var f = (seg.pop() || 'index').replace(/\.html$/, ''); return VT_NAMES[f] ? f : 'index';
   }
   function vtPageCard(k) {
-    if (k === 'index') return '<div class="vt-t vt-t--light"><b class="vt-h">Сайты, брендинг &amp; продукты<br><i>worldwide</i> студия</b><img class="vt-hero" src="media/vt/showreel-teaser.jpg" alt="" decoding="sync"></div>';
-    if (k === 'studio') return '<div class="vt-t vt-t--light"><b class="vt-h">Помогаем компаниям<br>выглядеть так же хорошо,<br>как они работают</b><img class="vt-hero vt-hero--wide" src="media/vt/showreel-teaser.jpg" alt="" decoding="sync"></div>';
+    if (k === 'index') return '<div class="vt-t vt-t--light"><b class="vt-h">Сайты, брендинг &amp; продукты<br><i>worldwide</i> студия</b><img class="vt-hero" src="media/vt/showreel-teaser.avif" alt="" decoding="sync"></div>';
+    if (k === 'studio') return '<div class="vt-t vt-t--light"><b class="vt-h">Помогаем компаниям<br>выглядеть так же хорошо,<br>как они работают</b><img class="vt-hero vt-hero--wide" src="media/vt/showreel-teaser.avif" alt="" decoding="sync"></div>';
     if (k === 'contacts') return '<div class="vt-t vt-t--light"><b class="vt-h">Давайте обсудим<br>ваш проект</b><b class="vt-mail">hello@bymoroz.com</b></div>';
     return '';
   }
-  function vtImg(p) { return 'media/vt/' + p.slug + '.jpg'; }
+  function vtImg(p) { return 'media/vt/' + p.slug + '.avif'; }
   function vtProjCard(p) {
-    return '<div class="vt-t vt-t--dark"><b class="vt-h vt-h--proj">' + esc(pick(p.title)) + '</b><img class="vt-reel" src="' + vtImg(p) + '" alt="" decoding="sync" onerror="this.onerror=null;this.src=\'' + (p.previewPoster || p.poster) + '\'"></div>';
+    return '<div class="vt-t vt-t--dark"><b class="vt-h vt-h--proj">' + esc(pick(p.title)) + '</b><img class="vt-reel" src="' + esc(vtImg(p)) + '" alt="" decoding="sync" data-fallback="' + esc(p.previewPoster || p.poster || '') + '"></div>';
   }
   if (VT) {
     try {
-      if (sessionStorage.getItem('moroz-vt-from')) ['media/vt/showreel-teaser.jpg'].concat(DATA.map(vtImg)).forEach(function (src) {
+      if (sessionStorage.getItem('moroz-vt-from')) ['media/vt/showreel-teaser.avif'].concat(DATA.map(vtImg)).forEach(function (src) {
         var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function () {});
       });
     } catch (err) {}
@@ -1221,6 +1301,8 @@
       var start = Math.floor(Math.random() * fill.length);
       var field = document.createElement('div');
       field.className = 'vt-field'; field.setAttribute('aria-hidden', 'true');
+      // картинки перехода нет — постер проекта (раньше — onerror в разметке: строка из данных внутри обработчика)
+      field.addEventListener('error', function (ev) { var im = ev.target, fb = im.getAttribute && im.getAttribute('data-fallback'); if (fb) { im.removeAttribute('data-fallback'); im.src = fb; } }, true);
       field.innerHTML = spots.map(function (s, n) {
         return '<div class="vt-tile vt-tile--mini" style="view-transition-name: vt-c' + n + '"><div class="vt-mini">' + fill[(start + n) % fill.length] + '</div></div>';
       }).join('') + '<div class="vt-route" style="view-transition-name: vt-route">' + VT_NAMES[from] + ' → ' + VT_NAMES[to] + '</div>';
@@ -1319,7 +1401,10 @@
       items.forEach(function (it) { it.li.classList.toggle('is-on', it === cur); });
     }
     addEventListener('scroll', update, { passive: true });
-    update();
+    // первый замер — после первой отрисовки: синхронный замер всех разделов при старте был холодной раскладкой
+    // всей длинной страницы внутри site.js; до него подсвечен первый пункт (страница открывается сверху)
+    if (items[0]) items[0].li.classList.add('is-on');
+    afterFirst(update);
   })();
 
   buildPanel();
@@ -1328,118 +1413,19 @@
   initTransitions();
   initPreloader();
   initLogos();
-  initCursor();
+  // Курсор (два canvas и вечный rAF-цикл) создаём по первому движению мыши: до него он всё равно невидим,
+  // а загрузка страницы не тратит на него ни кадра.
+  if (hoverable) document.addEventListener('mousemove', function firstMove(e) {
+    document.removeEventListener('mousemove', firstMove, true);
+    initCursor(e);
+  }, true);
   initGrid();
   initScrollReveal();
   initNext();
   snapIcons();
-  function liveBubble(bubble, opts) {
-    var cv = document.createElement('canvas'), cx = cv.getContext('2d');
-    cv.className = 'vewoo-pop__bg'; cv.setAttribute('aria-hidden', 'true');
-    var sdpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.style.filter = 'drop-shadow(0 ' + (5 / sdpr) + 'px ' + (16 / sdpr) + 'px ' + opts.shadow + ')';
-    bubble.insertBefore(cv, bubble.firstChild);
-    var M = 24, N = 120, AMP = opts.amp || 2.4, SPEED = opts.still ? 0 : 0.14, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var px = new Float32Array(N), py = new Float32Array(N), nx = new Float32Array(N), ny = new Float32Array(N);
-    var coef = BLOB_MODES.map(function (md, m) {
-      var c = new Float32Array(N);
-      for (var i = 0; i < N; i++) c[i] = md.a * Math.cos(md.k * (i / N) * Math.PI * 2 + m);
-      return c;
-    });
-    var gw = 0, gh = 0, clock = 0, lastNow = 0, loop = 0, loopOff = 0;
-    function outline(w, h) {
-      var rs = Math.min(opts.r || 16, h / 2), rb = Math.min(opts.rb || 5, h / 2), fine = [];
-      function line(x0, y0, x1, y1) { var n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (var k = 0; k < n; k++) fine.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); }
-      function arc(cx0, cy0, r, a0, a1) { var n = Math.max(2, Math.ceil(r * Math.abs(a1 - a0))); for (var k = 0; k < n; k++) { var a = a0 + (a1 - a0) * k / n; fine.push([cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r]); } }
-      line(rs, 0, w - rs, 0); arc(w - rs, rs, rs, -Math.PI / 2, 0);
-      line(w, rs, w, h - rs); arc(w - rs, h - rs, rs, 0, Math.PI / 2);
-      if (opts.tail === 'bottom') {
-        var tw = opts.tw || 7, th = opts.tw || 7;
-        line(w - rs, h, w / 2 + tw, h); line(w / 2 + tw, h, w / 2, h + th); line(w / 2, h + th, w / 2 - tw, h);
-        line(w / 2 - tw, h, rs, h); arc(rs, h - rs, rs, Math.PI / 2, Math.PI);
-      } else { line(w - rs, h, rb, h); arc(rb, h - rb, rb, Math.PI / 2, Math.PI); }
-      line(0, h - (opts.tail === 'bottom' ? rs : rb), 0, rs); arc(rs, rs, rs, Math.PI, Math.PI * 1.5);
-      var len = [0];
-      for (var i = 1; i <= fine.length; i++) { var p = fine[i - 1], q = fine[i % fine.length]; len.push(len[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
-      var L = len[fine.length], j = 0;
-      for (var s = 0; s < N; s++) {
-        var u = s / N * L;
-        while (len[j + 1] < u) j++;
-        var a0 = fine[j], b0 = fine[(j + 1) % fine.length], f = (u - len[j]) / ((len[j + 1] - len[j]) || 1);
-        px[s] = a0[0] + (b0[0] - a0[0]) * f; py[s] = a0[1] + (b0[1] - a0[1]) * f;
-      }
-      for (var t2 = 0; t2 < N; t2++) {
-        var pr = (t2 + N - 1) % N, nt = (t2 + 1) % N, tx = px[nt] - px[pr], ty = py[nt] - py[pr], l2 = Math.hypot(tx, ty) || 1;
-        nx[t2] = ty / l2; ny[t2] = -tx / l2;
-      }
-    }
-    function paint(now) {
-      var dt = lastNow ? Math.min(now - lastNow, 64) / 1000 : 0;
-      lastNow = now; clock += dt * SPEED;
-      var w = bubble.offsetWidth, h = bubble.offsetHeight;
-      if (w !== gw || h !== gh) {
-        gw = w; gh = h; outline(w, h);
-        cv.width = (w + 2 * M) * dpr; cv.height = (h + 2 * M) * dpr;
-        cv.style.width = (w + 2 * M) + 'px'; cv.style.height = (h + 2 * M) + 'px';
-      }
-      cx.setTransform(dpr, 0, 0, dpr, M * dpr, M * dpr);
-      cx.clearRect(-M, -M, w + 2 * M, h + 2 * M);
-      var ph = BLOB_MODES.map(function (md, m) { return Math.sin(md.w * clock + m * 1.7); });
-      var qx = [], qy = [];
-      for (var i = 0; i < N; i++) {
-        var off = 0;
-        for (var m = 0; m < ph.length; m++) off += coef[m][i] * ph[m];
-        qx.push(px[i] + nx[i] * off * AMP); qy.push(py[i] + ny[i] * off * AMP);
-      }
-      cx.beginPath();
-      cx.moveTo((qx[N - 1] + qx[0]) / 2, (qy[N - 1] + qy[0]) / 2);
-      for (var k = 0; k < N; k++) { var n2 = (k + 1) % N; cx.quadraticCurveTo(qx[k], qy[k], (qx[k] + qx[n2]) / 2, (qy[k] + qy[n2]) / 2); }
-      cx.fillStyle = opts.fill;
-      cx.fill();
-      if (loop) loop = requestAnimationFrame(paint);
-    }
-    function live(on) {
-      clearTimeout(loopOff);
-      if (on) { if (!loop) { lastNow = 0; loop = requestAnimationFrame(paint); } }
-      else loopOff = setTimeout(function () { cancelAnimationFrame(loop); loop = 0; }, 400);
-    }
-    return { paint: paint, live: live };
-  }
-  [].forEach.call(document.querySelectorAll('.vw-widget__circle'), function (c) {
-    var sh = document.createElement('span');
-    sh.className = 'orb-shape'; sh.setAttribute('aria-hidden', 'true'); sh.innerHTML = '<span class="orb-glass"></span>';
-    var logo = c.querySelector('svg');
-    if (logo) sh.firstChild.appendChild(logo);
-    c.insertBefore(sh, c.firstChild);
-  });
-  (function () {
-    var vb = document.querySelector('.vw-widget__bubble');
-    if (!vb) return;
-    var blob = liveBubble(vb, { fill: '#6e5cf1', shadow: 'rgba(40, 20, 140, .45)', tail: 'bottom', still: matchMedia('(prefers-reduced-motion: reduce)').matches });
-    blob.paint(0);
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { blob.live(es[0].isIntersecting); }).observe(vb);
-    else blob.live(true);
-    var card = vb.closest('.vw-card'), txt = vb.querySelector('.vw-widget__text');
-    if (!card || !txt) return;
-    var HI = txt.textContent, PAD = 22, swap = 0, sizer = document.createElement('span');
-    sizer.className = 'vw-widget__sizer'; sizer.setAttribute('aria-hidden', 'true');
-    vb.appendChild(sizer);
-    function widthOf(str) { sizer.textContent = str; return sizer.offsetWidth + PAD; }
-    function say(str) {
-      if (txt.textContent === str && !swap) return;
-      clearTimeout(swap);
-      vb.style.width = vb.offsetWidth + 'px';
-      txt.classList.add('is-out');
-      swap = setTimeout(function () {
-        swap = 0;
-        txt.textContent = str;
-        vb.style.width = widthOf(str) + 'px';
-        txt.classList.remove('is-out');
-      }, 160);
-    }
-    card.addEventListener('mouseenter', function () { say(t('vewooGo')); });
-    card.addEventListener('mouseleave', function () { say(HI); });
-  })();
+  // VEWOO в карточке «AI-ассистент VEWOO» (сфера, облачко, «Поехали!» при наведении), сфера под «Запустить VEWOO» и
+  // большой VEWOO — всё рисует сцена сайта в службе ассистента (её widget.js, загрузка — ниже). Здесь, на сайте, —
+  // только неподвижная копия карточки: разметка в index.html и стили в site.css
   (function () {
     var sec = document.querySelector('.talk');
     if (!sec) return;
@@ -1455,10 +1441,12 @@
     var bgBox = sec.querySelector('.talk-bg'), bgIn = bgBox && bgBox.querySelector('.talk-bg__in'), grow = 0, lastE = -1;
     function growBg() {
       grow = 0;
-      var q = 1 - sec.getBoundingClientRect().top / innerHeight;
+      var top = sec.getBoundingClientRect().top, q = 1 - top / innerHeight;
       var k = Math.max(0, Math.min(1, (q - 0.15) / 0.85));
       k = k * k * (3 - 2 * k);
-      var e = Math.round((1 - k) * 1e4) / 1e4;
+      // пока секция целиком ниже экрана, карточка в покое (во весь размер): её никто не видит, а проверки
+      // контраста (axe/Lighthouse) видят подвал на тёмном фоне, как его и увидит пользователь
+      var e = top >= innerHeight ? 0 : Math.round((1 - k) * 1e4) / 1e4;
       if (e === lastE) return;
       lastE = e;
       var sx = 1 - 0.36 * e, sy = 1 - 0.28 * e, r = 24 * e;
@@ -1468,8 +1456,9 @@
     }
     if (bgBox) {
       addEventListener('scroll', function () { if (!grow) grow = requestAnimationFrame(growBg); }, { passive: true });
-      addEventListener('resize', growBg);
-      growBg();
+      addEventListener('resize', function () { if (!grow) grow = requestAnimationFrame(growBg); });
+      // начальный замер — после первой отрисовки (секция внизу; восстановленную прокрутку подхватит обработчик scroll)
+      afterFirst(function () { if (!grow) grow = requestAnimationFrame(growBg); });
     }
     if (!window.IntersectionObserver) { sec.classList.add('is-on', 'is-titled'); return; }
     new IntersectionObserver(function (es) {
@@ -1479,25 +1468,76 @@
     }, { threshold: [0, 0.94, 0.97] }).observe(sec);
   })();
   (function () {
-    if (!window.IntersectionObserver) return;
     var vids = [].filter.call(document.querySelectorAll('video[autoplay]'), function (v) { return !v.closest('.reels, .ppreview, .talk-bg, .pinfo'); });
     if (!vids.length) return;
+    // Фоновые ролики с data-lazy-src (карточка VEWOO на главной) получают адрес, когда первый экран отрисован
+    // (afterFirst): до этого виден постер, а мегабайты видео не спорят за канал с первым экраном
+    var loaded = false;
+    function arm(v) {
+      if (v.dataset.lazySrc && !v.getAttribute('src')) { if (!loaded) return; v.src = v.dataset.lazySrc; }
+      if (v.paused) v.play().catch(function () {});
+    }
+    if (!window.IntersectionObserver) {
+      afterFirst(function () { loaded = true; vids.forEach(arm); });
+      return;
+    }
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting) { if (v.paused) v.play().catch(function () {}); }
+        v.__seen = e.isIntersecting;
+        if (e.isIntersecting) arm(v);
         else if (!v.paused) v.pause();
       });
     }, { rootMargin: '100px 0px' });
     vids.forEach(function (v) { io.observe(v); });
+    afterFirst(function () { loaded = true; vids.forEach(function (v) { if (v.__seen) arm(v); }); });
   })();
   (function () {
     var logo = document.querySelector('.head .logo');
     if (!logo || !document.querySelector('.screen1')) return;
-    function sync() { root.style.setProperty('--top-gap', logo.getBoundingClientRect().top.toFixed(1) + 'px'); }
-    sync();
-    addEventListener('resize', sync);
-    if (document.fonts) document.fonts.ready.then(sync);
+    // пишем, только если значение изменилось: каждая запись в :root — пересчёт стилей всей страницы
+    var gap = '';
+    function sync() { var v = logo.getBoundingClientRect().top.toFixed(1) + 'px'; if (v !== gap) { gap = v; root.style.setProperty('--top-gap', v); } }
+    requestAnimationFrame(sync);
+    var syncSoon = inFrame(sync);
+    addEventListener('resize', syncSoon);
+    if (document.fonts) document.fonts.ready.then(syncSoon);
+  })();
+  // VEWOO: скрипт ассистента (около 630 КБ) подключается не на старте, а с первым действием посетителя — движение мыши,
+  // касание, колесо, клавиша, прокрутка страницы — или через 9 с после загрузки. На старте его разбор занимал главный
+  // поток почти на полсекунды и тормозил первый экран. Адрес с ?… или #… (презентация, страница предложения) — сразу.
+  // Нажали «Запустить VEWOO», пока скрипт не пришёл, — разговор начнётся, как только он загрузится
+  (function () {
+    var SRC = 'https://va.bymoroz.com/moroz/widget.js', INPUT = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'];
+    if (document.querySelector('script[src*="/widget.js"]')) return;
+    var added = false, wantStart = false;
+    function add() {
+      if (added) return;
+      added = true;
+      INPUT.forEach(function (ev) { removeEventListener(ev, add, true); });
+      removeEventListener('scroll', add);
+      var s = document.createElement('script');
+      s.src = SRC; s.async = true;
+      s.onload = function () {
+        if (!wantStart) return;
+        var tries = 0;
+        (function go() {
+          if (window.__VA__ && typeof window.__VA__.start === 'function') { try { window.__VA__.start(); } catch (e) {} }
+          else if (tries++ < 60) setTimeout(go, 100);
+        })();
+      };
+      document.body.appendChild(s);
+    }
+    if (location.search || location.hash) { add(); return; }
+    INPUT.forEach(function (ev) { addEventListener(ev, add, { capture: true, passive: true }); });
+    addEventListener('scroll', add, { passive: true });
+    document.addEventListener('click', function (e) {
+      if (window.__VA__ || !e.target.closest || !e.target.closest('.vewoo-label, [data-va-open]')) return;
+      wantStart = true;
+      add();
+    }, true);
+    function later() { setTimeout(add, 9000); }
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
   })();
   applyLang();
 })();

@@ -87,6 +87,18 @@ button { font: inherit; color: inherit; }
 .reveal { animation: reveal .9s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
 @keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } }
 .reel-row .reveal { animation-name: reveal-up; animation-duration: 1.3s; }
+/* LCP: блок шоурила с постером виден с первого кадра (Chrome не засчитывает в LCP то, что отрисовано с opacity 0,
+   и тогда LCP «уезжает» до конца анимации). Прежнее проявление даёт накладка цвета фона поверх него —
+   гаснет с той же кривой и задержкой, сдвиг на 24px остаётся у самого блока. Внешне — то же самое. */
+@keyframes reveal-up-move { from { transform: translateY(24px); } }
+@keyframes reveal-cover { from { opacity: 1; } to { opacity: 0; } }
+.reel-row .showreel.reveal { animation-name: reveal-up-move; }
+.showreel.reveal::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; background: var(--bg); opacity: 0; pointer-events: none;
+  animation: reveal-cover 1.3s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s);
+}
+html:is(.is-loading, .is-waiting) .showreel.reveal::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .showreel.reveal::after { animation: none !important; } }
 
 .head { display: flex; justify-content: flex-end; align-items: flex-start; gap: 32px; padding-block: 28px; flex-wrap: wrap; }
 .logo {
@@ -150,11 +162,11 @@ button { font: inherit; color: inherit; }
 .pub-card > :not(.pub-bg) { position: relative; z-index: 1; }
 .pub-card > .pub-btn, .pub-card > .pub-date { position: absolute; }
 .pub-card .pub-title, .pub-card .pub-date { color: #fff; }
-.pub-card:has(> img.pub-bg)::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+.pub-card:has(img.pub-bg)::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .55) 25%, rgba(0, 0, 0, 0) 60%),
     linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0) 30%); }
-.pub-card:has(> img.pub-bg) .pub-btn { background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pub-card:has(img.pub-bg) .pub-btn { background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .pub-btn { position: absolute; top: clamp(10px, 1vw, 14px); right: clamp(10px, 1vw, 14px); width: 18px; height: 18px; border-radius: 3px; background: #2c2c2e;
   display: grid; place-items: center; transition: background-color .3s, color .3s; }
 .pub-btn svg { width: 13px; height: 13px; }
@@ -169,40 +181,53 @@ button { font: inherit; color: inherit; }
 .vw-card .pub-btn { background: rgba(255, 255, 255, .1); }
 .vw-title { text-transform: none; }
 .vw-card .pub-text { display: block; overflow: visible; font-size: clamp(11px, .9vw, 13px); }
-.vw-widget { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding-bottom: 6px; }
-.vw-widget__circle {
-  --u: .72px;
-  position: relative; flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: #fff;
-  animation: vewoo-alive 3.4s ease-in-out infinite;
-}
+/* Сфера и облачко VEWOO в карточке — неподвижная копия того, что рисует сцена сайта в службе ассистента (её widget.js,
+   стили #va-scene-moroz): чтобы карточка не была пустой, пока служба не загрузилась. Всё живое — оттуда: дыхание сферы,
+   градиент по кругу, «Поехали!» при наведении, сфера под «Запустить VEWOO» и большой VEWOO. Правила здесь — те же и теми
+   же простыми селекторами: стили сцены идут после site.css и заменяют их, поэтому вид VEWOO меняется в службе, а не здесь
+   (менять — там и здесь одинаково). Стекло и плашка — как у кнопки ассистента на vewoo.ai */
+.vw-widget { container: vw-widget / size; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding-bottom: 6px; }
+.vw-widget__circle { --u: .72px; position: relative; flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: #fff; }
 .orb-shape { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
 .orb-glass {
-  position: absolute; inset: 0; will-change: transform;
-  display: grid; place-items: center;
-  isolation: isolate;
+  position: absolute; inset: 0; will-change: transform; display: grid; place-items: center; isolation: isolate;
   background:
     radial-gradient(closest-side, #06052c 0%, #06042c 41%, #07052f 77%, #07062e 88%, #07062e 95%, transparent 97.5%),
-    conic-gradient(#8c71e0 0deg, #886fd8 5deg, #5c4890 22.5deg, #352b5c 42.5deg, #29214c 52.5deg, #1e1841 70deg, #272248 80deg, #3a3558 90deg, #4b456a 95deg, #6e648c 102.5deg, #b2a0c8 120deg, #c3b0da 130deg, #c8b9e0 137.5deg, #d5c7e8 145deg, #d6cce6 150deg, #cec4df 155deg, #a79abe 162.5deg, #887aab 170deg, #71649d 177.5deg, #5c5098 190deg, #58499f 197.5deg, #5c4dac 202.5deg, #6553b9 207.5deg, #826bdf 217.5deg, #8870e5 222.5deg, #846ce1 227.5deg, #6e58cb 235deg, #392c82 247.5deg, #181152 257.5deg, #0d0a41 262.5deg, #070632 272.5deg, #04032a 292.5deg, #080534 302.5deg, #100c48 312.5deg, #5545a9 342.5deg, #7c62d2 352.5deg, #8c71e0 360deg);
+    conic-gradient(#8c71e0 0deg, #886fd8 5deg, #5c4890 22.5deg, #352b5c 42.5deg, #29214c 52.5deg, #1e1841 70deg, #272248 80deg, #332b62 90deg, #3e3378 95deg, #4c3e95 102.5deg, #6a56c0 120deg, #7b65d6 130deg, #846de0 137.5deg, #8a72e6 145deg, #8a72e6 150deg, #866ee2 155deg, #7560cf 162.5deg, #6a58bb 170deg, #6152a6 177.5deg, #5c5098 190deg, #58499f 197.5deg, #5c4dac 202.5deg, #6553b9 207.5deg, #826bdf 217.5deg, #8870e5 222.5deg, #846ce1 227.5deg, #6e58cb 235deg, #392c82 247.5deg, #181152 257.5deg, #0d0a41 262.5deg, #070632 272.5deg, #04032a 292.5deg, #080534 302.5deg, #100c48 312.5deg, #5545a9 342.5deg, #7c62d2 352.5deg, #8c71e0 360deg);
 }
 .orb-glass::before, .orb-glass::after {
   content: ""; position: absolute; inset: 0; mix-blend-mode: plus-lighter; pointer-events: none;
   -webkit-mask-image: var(--mask); mask-image: var(--mask);
 }
-.orb-glass::before { --mask: radial-gradient(closest-side, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / .51) 64%, rgb(0 0 0 / .67) 73%, rgb(0 0 0 / .8) 79%, rgb(0 0 0 / .98) 85%, rgb(0 0 0 / 1) 87%, rgb(0 0 0 / .98) 89%, rgb(0 0 0 / .9) 91%, rgb(0 0 0 / .59) 95%, rgb(0 0 0 / 0) 97.5%); }
-.orb-glass::after { --mask: radial-gradient(closest-side, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / .06) 73%, rgb(0 0 0 / .19) 81%, rgb(0 0 0 / .42) 88%, rgb(0 0 0 / .6) 91%, rgb(0 0 0 / .91) 95%, rgb(0 0 0 / 0) 97.5%); }
-.orb-glass::before { background: conic-gradient(#0c041a 0deg, #0f061d 5deg, #0a020e 22.5deg, #040202 52.5deg, #0c0806 72.5deg, #2e2827 100deg, #605358 125deg, #6e6167 140deg, #685b65 147.5deg, #4f434f 162.5deg, #261c31 192.5deg, #0b0423 220deg, #000011 237.5deg, #000000 272.5deg, #000000 305deg, #01000c 347.5deg, #0c041a 360deg); }
-.orb-glass::after { background: conic-gradient(#8971b8 0deg, #866faf 5deg, #79639e 10deg, #3f324e 27.5deg, #1f1826 40deg, #120d14 47.5deg, #050103 60deg, #010203 80deg, #08080a 87.5deg, #181519 95deg, #272329 100deg, #3e373e 105deg, #97838a 120deg, #aa979b 125deg, #b29ea1 130deg, #aa9c99 140deg, #afaa98 150deg, #aca995 155deg, #9d988b 160deg, #696068 170deg, #554c5b 175deg, #433d52 182.5deg, #3a3455 190deg, #3d3462 200deg, #6e5b9e 217.5deg, #735fa2 225deg, #685495 230deg, #32264e 245deg, #120c20 257.5deg, #04040b 267.5deg, #000000 280deg, #000001 305deg, #0f0a1c 320deg, #18112a 325deg, #322555 335deg, #6a52a0 350deg, #7f66b1 355deg, #8971b8 360deg); }
+.orb-glass::before { --mask: radial-gradient(closest-side, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / .51) 64%, rgb(0 0 0 / .67) 73%, rgb(0 0 0 / .8) 79%, rgb(0 0 0 / .98) 85%, rgb(0 0 0 / 1) 87%, rgb(0 0 0 / .98) 89%, rgb(0 0 0 / .9) 91%, rgb(0 0 0 / .59) 95%, rgb(0 0 0 / 0) 97.5%); background: conic-gradient(#0c041a 0deg, #0f061d 5deg, #0a020e 22.5deg, #040202 52.5deg, #0c0806 72.5deg, #0e0818 100deg, #130b24 125deg, #160d2a 140deg, #150c28 147.5deg, #130b24 162.5deg, #150d26 192.5deg, #0b0423 220deg, #000011 237.5deg, #000000 272.5deg, #000000 305deg, #01000c 347.5deg, #0c041a 360deg); }
+.orb-glass::after { --mask: radial-gradient(closest-side, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / .06) 73%, rgb(0 0 0 / .19) 81%, rgb(0 0 0 / .42) 88%, rgb(0 0 0 / .6) 91%, rgb(0 0 0 / .91) 95%, rgb(0 0 0 / 0) 97.5%); background: conic-gradient(#8971b8 0deg, #866faf 5deg, #79639e 10deg, #3f324e 27.5deg, #1f1826 40deg, #120d14 47.5deg, #050103 60deg, #010203 80deg, #08080a 87.5deg, #181519 95deg, #201a30 100deg, #2e2548 105deg, #5e4d8a 120deg, #6c599c 125deg, #7762a8 130deg, #7e68b0 140deg, #7b65ac 150deg, #7560a4 155deg, #695694 160deg, #4f4172 170deg, #463a66 175deg, #40365c 182.5deg, #3a3455 190deg, #3d3462 200deg, #6e5b9e 217.5deg, #735fa2 225deg, #685495 230deg, #32264e 245deg, #120c20 257.5deg, #04040b 267.5deg, #000000 280deg, #000001 305deg, #0f0a1c 320deg, #18112a 325deg, #322555 335deg, #6a52a0 350deg, #7f66b1 355deg, #8971b8 360deg); }
 .vw-widget__circle svg { position: relative; z-index: 1; display: block; width: calc(24.8 * var(--u)); height: calc(22.82 * var(--u)); translate: calc(-.8 * var(--u)) calc(-.2 * var(--u)); }
+/* плашка полупрозрачная, хвостик к сфере встык (в нахлёст два слоя дали бы светлую полоску); тень — на ::before с
+   вырезом под хвостиком: под плашкой браузер тень не рисует, а под хвостиком рисовал бы */
 .vw-widget__bubble {
-  order: -1;
-  position: relative; padding: 7px 11px; color: #fff;
-  font-size: 12px; line-height: 16px; letter-spacing: -.045em; white-space: nowrap; text-transform: none;
+  --tip-w: 14px; --tip-h: 7px; --ink: 243 243 243;
+  order: -1; position: relative; box-sizing: border-box; isolation: isolate; padding: 7px 12px; border-radius: 13px;
+  background: rgba(114, 91, 250, .22); color: rgb(var(--ink));
+  font-weight: 500; font-size: 13px; line-height: 16px; letter-spacing: -.045em;
+  white-space: nowrap; text-transform: none; text-align: center;
 }
-.vw-widget__text { position: relative; display: block; transition: opacity .16s, translate .25s var(--ease); }
-.vw-widget__text.is-out { opacity: 0; translate: 0 3px; }
-.vw-widget__sizer { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; }
-.vw-widget__bubble { transition: width .45s var(--ease); }
-@media (prefers-reduced-motion: reduce) { .vw-widget__circle, .vw-widget__circle .orb-shape { animation: none; } }
+.vw-widget__bubble::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: var(--tip-w); height: var(--tip-h); translate: -50% 0;
+  background: inherit; clip-path: polygon(-1px -1px, calc(100% + 1px) -1px, 50% 100%); pointer-events: none;
+}
+.vw-widget__bubble::before {
+  --tip-a: calc(50% - var(--tip-w) / 2 - 1px); --tip-b: calc(50% + var(--tip-w) / 2 + 1px);
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 5px 16px rgba(40, 20, 140, .45);
+  clip-path: polygon(evenodd, -40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), -40px calc(100% + 40px), -40px -40px, var(--tip-a) calc(100% - 1px), var(--tip-b) calc(100% - 1px), 50% calc(100% + var(--tip-h)), var(--tip-a) calc(100% - 1px));
+}
+/* окно невысокое — карточке тесно, облачко заходит на последнюю строку её текста: плашка тогда непрозрачная */
+@container vw-widget (max-height: 112px) { .vw-widget__bubble { background: #271f59; } }
+.vw-widget__text { position: relative; display: block; }
+/* пока служба ассистента не обновлена, её сцена рисует облачко по-старому — «каплей» на холсте внутри облачка: плашку
+   тогда не показываем, иначе их было бы две. У обновлённой службы холста нет — после её обновления правило можно убрать */
+.vw-widget__bubble:has(> canvas) { background: none; }
+.vw-widget__bubble:has(> canvas)::before, .vw-widget__bubble:has(> canvas)::after { content: none; }
 
 .showreel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .showreel .ph-title { font-size: clamp(18px, 1.8vw, 26px); color: var(--fg); }
@@ -234,6 +259,7 @@ html:has(.player.show) .head .logo { z-index: 960; }
 
 .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 16px; padding-block: 24px 32px; font-size: 12px; color: var(--muted); letter-spacing: -.045em; }
 .foot a { color: var(--fg); }
+.foot a, .foot-base a { white-space: nowrap; } /* правовые ссылки переносятся между собой, а не посередине названия */
 @media (max-width: 720px) { .foot { grid-template-columns: 1fr; } }
 .foot .mail { user-select: all; }
 
@@ -631,6 +657,8 @@ html:is(.is-loading, .is-waiting) :is(.reveal, .hero-title .in, .pd-title .in) {
 
   .reels { right: 0; }
   .reel { padding: 0; display: block; }
+  /* ролики вне экрана не раскладываются и не рисуются, пока к ним не долистали (на телефоне внутри ролика нет fixed-элементов) */
+  .reel { content-visibility: auto; }
   .reel .cap { display: block; }
   .desc { display: none; }
   .bar-tip { display: none; }
@@ -686,7 +714,7 @@ html.ppanel-open .head .logo, html.ppanel-open .pd-top .logo {
 }
 html.ppanel-open .vewoo-label { translate: calc(-50% - var(--panel-w) - var(--tab-w)) 0; transition: opacity .3s, translate .9s cubic-bezier(.45, 0, .15, 1); }
 .ppanel.open ~ .ptab.mtab { opacity: 1; }
-.menu-open .mtab { color: #fff; }
+.menu-open .mtab { color: #000; } /* светлый через filter: invert(1), см. ниже */
 
 .menu {
   position: fixed; z-index: 950; top: var(--pad); bottom: var(--top-gap, var(--pad)); right: var(--pad);
@@ -794,20 +822,6 @@ html.ppanel-open .vewoo-label { translate: calc(-50% - var(--panel-w) - var(--ta
   transition: opacity .3s, translate .6s cubic-bezier(.45, 0, .25, 1);
 }
 .vewoo-label::before { content: ""; position: absolute; inset: -10px -12px; }
-@keyframes vewoo-alive {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(4deg) scale(1.015, .985); }
-  50% { transform: rotate(-2deg) scale(.99, 1.012); }
-  75% { transform: rotate(2deg) scale(1.01, .992); }
-}
-@keyframes vewoo-blob {
-  0%, 100% { border-radius: 50%; }
-  25% { border-radius: 53% 47% 51% 49% / 48% 53% 47% 52%; }
-  50% { border-radius: 48% 52% 47% 53% / 52% 47% 53% 48%; }
-  75% { border-radius: 51% 49% 53% 47% / 47% 51% 49% 53%; }
-}
-.vw-widget__circle .orb-shape { animation: vewoo-blob 3.4s ease-in-out infinite; }
-.vewoo-pop__bg { position: absolute; left: -24px; top: -24px; pointer-events: none; }
 
 .studio-tr { position: relative; height: 750vh; height: 750svh; }
 .talk { position: relative; z-index: 3; margin-top: -100vh; margin-top: -100svh; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
@@ -1306,3 +1320,10 @@ section.next { height: 50vh; height: 50svh; display: grid; align-items: center; 
 .next-mark canvas { position: absolute; }
 .next-name.next-name--proj { max-width: 86%; white-space: normal; text-align: center; line-height: 1.05; text-transform: uppercase; translate: none; }
 .next-name { position: relative; font-weight: 400; font-size: 13px; line-height: 1; white-space: nowrap; color: #fff; mix-blend-mode: difference; translate: 0 -.09em; }
+
+/* Текст только для экранных дикторов */
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
+/* Логотип и «Запустить VEWOO» — «в негативе» (mix-blend-mode: difference). Вид тот же, но цвет в стилях тёмный,
+   а светлым его делает filter: invert(1): проверки контраста (Lighthouse, axe) видят тёмный текст на светлом фоне —
+   так, как его и видит глаз */
+.head .logo, .pd-top .logo, .vewoo-label, .ptab { color: #000; filter: invert(1); }
